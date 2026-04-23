@@ -1,1232 +1,149 @@
-import { useState, useCallback, useMemo } from "react";
-import {
-  Building2, Users, FileText, BarChart3, ShoppingCart,
-  DollarSign, Calendar, MessageSquare, FolderOpen, CloudSun, Camera,
-  ChevronRight, ChevronDown, Bell, Search, Menu, Plus,
-  CheckCircle2, Clock, AlertTriangle,
-  Home, LogOut, Eye, Download, Upload,
-  MapPin, Truck, Zap,
-  ClipboardList, FileCheck, Send,
-  Activity, Target, Briefcase,
-  HardHat, Ruler, Calculator, Boxes, Receipt, CreditCard,
-  Video, Shield, Brain, Layers,
-  Hammer, TrendingUp, TrendingDown, X,
-  GitBranch, GitMerge, Flag, Filter, ArrowRight,
-  LayoutGrid, List, Shuffle, Scale, Pen, RefreshCw,
-  Archive, ExternalLink, Star, Hash, Wrench,
-  Settings, Copy, Maximize2
-} from "lucide-react";
+import React, { useState, useMemo, useCallback } from "react";
+import { FileText, BarChart3, Calendar, MessageSquare, FolderOpen, ChevronRight, Bell, Search, Menu, CheckCircle2, Clock, AlertTriangle, Eye, Upload, Zap, ClipboardList, Send, Activity, Ruler, Brain, Layers, TrendingUp, TrendingDown, X, GitMerge, Flag, ArrowRight, LayoutGrid, Scale, Pen, RefreshCw } from "lucide-react";
 
-/* ═══════════════════════════════════════════════════
-   KOMA EXPERTISE — PORTAIL MOE PREMIUM
-   Cockpit de Conception & Coordination Technique
-   ═══════════════════════════════════════════════════ */
+/* ── THEME ── */
+var C={pri:"#18B7D2",sec:"#6BC0AA",dk:"#1D1D1B",dkG:"#374151",g:"#6B7280",lG:"#9CA3AF",brd:"#E5E7EB",bgL:"#F9FAFB",w:"#FFF",ok:"#10B981",warn:"#F59E0B",err:"#EF4444",info:"#3B82F6",moe:"#7C3AED",moeL:"#EDE9FE",moeM:"#A78BFA"};
+var PH=["APS","APD","PRO","DCE","ACT"];
+var DI=[{c:"ARCHI",s:"Archi",cl:C.moe},{c:"STRU",s:"Struct.",cl:"#DC2626"},{c:"FLUID",s:"Fluides",cl:"#2563EB"},{c:"ELEC",s:"Élec.",cl:"#D97706"},{c:"VRD",s:"VRD",cl:"#059669"},{c:"SO",s:"2ndŒuv.",cl:"#9333EA"}];
+function gd(c){for(var i=0;i<DI.length;i++)if(DI[i].c===c)return DI[i];return DI[0];}
 
-const C = {
-  pri: "#18B7D2", priL: "#E0F5F9", sec: "#6BC0AA", secL: "#E8F5F0",
-  dk: "#1D1D1B", dkG: "#374151", g: "#6B7280", lG: "#9CA3AF",
-  brd: "#E5E7EB", bgL: "#F9FAFB", w: "#FFFFFF",
-  ok: "#10B981", warn: "#F59E0B", err: "#EF4444", info: "#3B82F6",
-  purp: "#8B5CF6", rose: "#E11D48",
-  moe: "#7C3AED",   // violet profond — accent MOE
-  moeL: "#EDE9FE",  // fond violet léger
-  moeM: "#A78BFA",  // violet moyen
-};
-
-// ─── PHASES CONCEPTION ─────────────────────────────
-const PHASES_CONC = ["APS", "APD", "PRO", "DCE", "ACT"];
-
-// ─── DISCIPLINES MOE ───────────────────────────────
-const DISCIPLINES = [
-  { code: "ARCHI", label: "Architecture", color: C.moe },
-  { code: "STRU", label: "Structure", color: "#DC2626" },
-  { code: "FLUID", label: "Fluides / CVC", color: "#2563EB" },
-  { code: "ELEC", label: "Électricité", color: "#D97706" },
-  { code: "VRD", label: "VRD", color: "#059669" },
-  { code: "SO", label: "Second Œuvre", color: "#9333EA" },
+/* ── DATA ── */
+var PJ=[
+{id:"PRJ-001",nom:"Villa Éden",loc:"Douala – Bonamoussadi",client:"J-P Fouda",typo:"Construction neuve",phase:"APD",av:62,risk:"Modéré",lp:14,la:22,va:3,ao:2,ic:1,jal:"Revue APD",dj:"28/04",dd:"ARCHI",st:"À surveiller",spoc:"M. Atangana",amoa:"S. Kamga",moe:"Arc. Njoya",moex:"BTP Cameroun",ret:3,cause:"Synoptique CVC rejeté",disc:["ARCHI","STRU","FLUID"]},
+{id:"PRJ-002",nom:"Résidence Kotto",loc:"Douala – Kotto",client:"M. Ndiaye",typo:"Construction neuve",phase:"APS",av:28,risk:"Faible",lp:4,la:16,va:1,ao:0,ic:0,jal:"Validation APS",dj:"10/05",dd:"ARCHI",st:"Stable",spoc:"M. Atangana",amoa:"S. Kamga",moe:"Arc. Njoya",moex:"—",ret:0,cause:"—",disc:["ARCHI"]},
+{id:"PRJ-005",nom:"Agencement Akwa",loc:"Douala – Akwa",client:"C. Ngono",typo:"Aménagement",phase:"PRO",av:85,risk:"Faible",lp:11,la:13,va:0,ao:1,ic:0,jal:"DCE Aménagement",dj:"22/04",dd:"ARCHI",st:"Stable",spoc:"F. Nkoulou",amoa:"S. Kamga",moe:"Archi Design",moex:"—",ret:0,cause:"—",disc:["ARCHI","SO"]},
+{id:"PRJ-007",nom:"Immeuble Bastos",loc:"Yaoundé – Bastos",client:"F. Ekani",typo:"Construction neuve",phase:"PRO",av:71,risk:"Élevé",lp:18,la:28,va:5,ao:4,ic:3,jal:"PRO-DCE",dj:"05/05",dd:"STRU",st:"Critique",spoc:"M. Atangana",amoa:"S. Kamga",moe:"BET Tchinda",moex:"Bati-Plus",ret:7,cause:"Conflit réservations R+3",disc:["ARCHI","STRU","FLUID","ELEC","VRD"]}
+];
+var LV=[
+{id:"LIV-001",n:"Plan de masse",pj:"PRJ-001",d:"ARCHI",ph:"APS",v:"v3",au:"Arc. Njoya",dt:"12/04",s:"Validé",cp:100,ob:0,ac:"Archiver",hv:["v1–20/03","v2–02/04 rejeté","v3–12/04 validé"],cm:["v2: côtes incorrectes","v3: conforme"],ij:"Aucun"},
+{id:"LIV-002",n:"Plans RDC 1/50",pj:"PRJ-001",d:"ARCHI",ph:"APD",v:"v2",au:"Arc. Njoya",dt:"14/04",s:"En revue",cp:95,ob:2,ac:"Intégrer retours",hv:["v1–02/04","v2–14/04"],cm:["Côtes SDB2 manquantes","VMC à revoir"],ij:"Bloque revue APD"},
+{id:"LIV-003",n:"Note calcul fondations",pj:"PRJ-001",d:"STRU",ph:"APD",v:"v1",au:"BET Tchinda",dt:"10/04",s:"En cours",cp:60,ob:0,ac:"Compléter §4.2",hv:["v1–10/04"],cm:[],ij:"Requis APD-PRO"},
+{id:"LIV-004",n:"Plans façades E/O",pj:"PRJ-001",d:"ARCHI",ph:"APD",v:"v1",au:"Arc. Njoya",dt:"15/04",s:"En cours",cp:40,ob:0,ac:"Finaliser côtes",hv:["v1–15/04"],cm:[],ij:"Requis revue APD"},
+{id:"LIV-005",n:"Synoptique CVC",pj:"PRJ-001",d:"FLUID",ph:"APD",v:"v1",au:"BET Fluides",dt:"08/04",s:"Rejeté",cp:90,ob:3,ac:"Reprendre débit",hv:["v1–08/04 rejeté"],cm:["Débit insuff. salon","Gaine sous-dim.","Condensats absent"],ij:"BLOQUANT APD-PRO"},
+{id:"LIV-006",n:"CCTP Gros Oeuvre",pj:"PRJ-007",d:"STRU",ph:"PRO",v:"v2",au:"BET Tchinda",dt:"16/04",s:"En revue",cp:100,ob:1,ac:"Attendre visa",hv:["v1–05/04","v2–16/04"],cm:["Art.3.4 granulométrie"],ij:"Requis DCE"},
+{id:"LIV-007",n:"Plans structure R+1-R+4",pj:"PRJ-007",d:"STRU",ph:"PRO",v:"v3",au:"BET Tchinda",dt:"15/04",s:"Validé",cp:100,ob:0,ac:"Transmettre MOEX",hv:["v1–28/03","v2–08/04","v3–15/04 validé"],cm:[],ij:"Aucun"},
+{id:"LIV-008",n:"DQE Électricité",pj:"PRJ-007",d:"ELEC",ph:"PRO",v:"v1",au:"EL-Tech",dt:"13/04",s:"En cours",cp:55,ob:0,ac:"Attente tarifs",hv:["v1–13/04"],cm:[],ij:"Requis DCE"},
+{id:"LIV-009",n:"Plan cuisine",pj:"PRJ-005",d:"ARCHI",ph:"PRO",v:"v2",au:"Archi Design",dt:"16/04",s:"Validé",cp:100,ob:0,ac:"Archiver",hv:["v1–05/04","v2–16/04 validé"],cm:[],ij:"Aucun"},
+{id:"LIV-010",n:"Détails menuiseries",pj:"PRJ-005",d:"SO",ph:"PRO",v:"v1",au:"Archi Design",dt:"14/04",s:"En revue",cp:90,ob:1,ac:"Préciser quincaillerie",hv:["v1–14/04"],cm:["Réf. quincaillerie + vitrage"],ij:"Requis DCE Aménagement"},
+{id:"LIV-011",n:"Plan distrib. R+2",pj:"PRJ-002",d:"ARCHI",ph:"APS",v:"v1",au:"Arc. Njoya",dt:"16/04",s:"À produire",cp:35,ob:0,ac:"Compléter SDB",hv:["v1–16/04"],cm:[],ij:"Requis valid. APS"},
+{id:"LIV-012",n:"Note VRD",pj:"PRJ-007",d:"VRD",ph:"PRO",v:"v1",au:"VRD Conseil",dt:"11/04",s:"Correction demandée",cp:100,ob:2,ac:"Reprendre profil",hv:["v1–11/04"],cm:["Pente EP<1%","Stagnation R3"],ij:"Bloque PRO VRD"},
+{id:"LIV-013",n:"Plan réseaux EP/EU",pj:"PRJ-007",d:"VRD",ph:"PRO",v:"v1",au:"VRD Conseil",dt:"09/04",s:"Soumis",cp:100,ob:0,ac:"Attendre visa",hv:["v1–09/04"],cm:[],ij:"Requis DCE"},
+{id:"LIV-014",n:"Schéma TGBT",pj:"PRJ-007",d:"ELEC",ph:"PRO",v:"v1",au:"EL-Tech",dt:"12/04",s:"En cours",cp:70,ob:0,ac:"Finaliser tableau",hv:["v1–12/04"],cm:[],ij:"Requis DCE"}
+];
+var AB=[
+{id:"ARB-001",pj:"PRJ-007",su:"Conflit réservations structure/gaines CVC R+3",lots:["Structure","Fluides"],cr:"Critique",opt:["Déplacer gaine (+2M)","Modifier trémie (+3j)"],rec:"Modifier trémie",dec:"AMOA+Client",ech:"22/04",dou:"10/04",s:"Ouvert",ctx:"Gaines CVC traversent voile porteur R+3.",ic:"+2M à +5M",id2:"+3j à +5j",iq:"Risque fissuration",ex:3},
+{id:"ARB-002",pj:"PRJ-007",su:"Choix fondation : semelles vs radier",lots:["Structure","VRD"],cr:"Majeur",opt:["Semelles filantes","Radier général"],rec:"Radier — sol argileux",dec:"AMOA",ech:"25/04",dou:"08/04",s:"Ouvert",ctx:"Sol argileux gonflant.",ic:"+8M",id2:"+10j",iq:"Risque tassement",ex:5},
+{id:"ARB-003",pj:"PRJ-001",su:"Interface façade/menuiserie — joint dilatation",lots:["Architecture","2nd Oeuvre"],cr:"Modéré",opt:["Joint silicone","Bavette alu","Double joint"],rec:"Bavette alu",dec:"MOE",ech:"20/04",dou:"12/04",s:"Ouvert",ctx:"Jonction sans gestion joint thermique.",ic:"+0.5M",id2:"0",iq:"Étanchéité",ex:2},
+{id:"ARB-004",pj:"PRJ-007",su:"Dimensionnement GE vs solaire hybride",lots:["Électricité"],cr:"Majeur",opt:["GE 100kVA","Solaire hybride","GE 60kVA+solaire"],rec:"GE 60kVA+solaire",dec:"Client+AMOA",ech:"30/04",dou:"14/04",s:"Ouvert",ctx:"Alimentation secours à arbitrer.",ic:"+5M à +12M",id2:"+2j",iq:"Confort exploitation",ex:4},
+{id:"ARB-005",pj:"PRJ-005",su:"Épaisseur cloison cuisine",lots:["Architecture","2nd Oeuvre"],cr:"Mineur",opt:["Cloison 7cm","Cloison 10cm"],rec:"Cloison 7cm",dec:"MOE",ech:"18/04",dou:"15/04",s:"En cours",ctx:"Impact positionnement ilot.",ic:"Négligeable",id2:"+2j",iq:"Confort",ex:1},
+{id:"ARB-006",pj:"PRJ-001",su:"Positionnement escalier — hélicoïdale",lots:["Architecture","Structure"],cr:"Modéré",opt:["Droit 2 volées","Hélicoïdal","Quart tournant"],rec:"Quart tournant",dec:"Client",ech:"28/04",dou:"16/04",s:"Résolu",ctx:"Client souhaitait hélicoïdal.",ic:"+1.5M",id2:"+5j",iq:"Esthétique",ex:6}
+];
+var VI=[
+{id:"VIS-001",doc:"Plans RDC 1/50",pj:"PRJ-001",ph:"APD",vr:"v2",au:"S. Kamga",cr:"Majeur",dt:"14/04",s:"À corriger",cm:"Côtes SDB2 manquantes.",ac:"Corriger",an:3},
+{id:"VIS-002",doc:"Synoptique CVC",pj:"PRJ-001",ph:"APD",vr:"v1",au:"S. Kamga",cr:"Bloquant",dt:"09/04",s:"À corriger",cm:"Débit insuffisant salon.",ac:"Reprendre calcul",an:8},
+{id:"VIS-003",doc:"CCTP GO",pj:"PRJ-007",ph:"PRO",vr:"v2",au:"S. Kamga",cr:"Mineur",dt:"16/04",s:"À lire",cm:"Art.3.4 granulométrie.",ac:"Compléter",an:1},
+{id:"VIS-004",doc:"Note VRD",pj:"PRJ-007",ph:"PRO",vr:"v1",au:"S. Kamga",cr:"Majeur",dt:"12/04",s:"À corriger",cm:"Pente EP<1%.",ac:"Reprendre profil",an:5},
+{id:"VIS-005",doc:"Détails menuiseries",pj:"PRJ-005",ph:"PRO",vr:"v1",au:"S. Kamga",cr:"Mineur",dt:"15/04",s:"À lire",cm:"Préciser quincaillerie.",ac:"Compléter",an:2},
+{id:"VIS-006",doc:"Plan de masse",pj:"PRJ-001",ph:"APS",vr:"v3",au:"S. Kamga",cr:"none",dt:"10/04",s:"Validé",cm:"Conforme.",ac:"none",an:0},
+{id:"VIS-007",doc:"Plans structure",pj:"PRJ-007",ph:"PRO",vr:"v3",au:"S. Kamga",cr:"none",dt:"16/04",s:"Validé",cm:"Validé sans réserve.",ac:"none",an:0}
+];
+var MS=[
+{id:"M1",pj:"PRJ-007",from:"S. Kamga",role:"AMOA",su:"Réservations R+3",type:"Arbitrage",pr:"Haute",dt:"16/04 14:30",tx:"Conflit gaines CVC à trancher vendredi.",pin:true,pa:["S. Kamga","M. Atangana","BET Tchinda"]},
+{id:"M2",pj:"PRJ-001",from:"S. Kamga",role:"AMOA",su:"Visa plans RDC",type:"Visa",pr:"Normale",dt:"14/04 11:15",tx:"2 observations plans RDC v2.",pin:false,pa:["S. Kamga","Arc. Njoya"]},
+{id:"M3",pj:"PRJ-007",from:"M. Atangana",role:"SPOC",su:"Client — choix fondations",type:"Décision",pr:"Haute",dt:"15/04 16:00",tx:"Client demande comparatif.",pin:true,pa:["M. Atangana","BET Tchinda"]},
+{id:"M4",pj:"PRJ-001",from:"BET Fluides",role:"BE",su:"Reprise CVC",type:"Technique",pr:"Normale",dt:"16/04 09:45",tx:"Volume à confirmer pour débit.",pin:false,pa:["BET Fluides","Arc. Njoya"]},
+{id:"M5",pj:"PRJ-005",from:"C. Ngono",role:"Client",su:"Validation cuisine",type:"Validation",pr:"Basse",dt:"16/04 17:00",tx:"Plan cuisine validé.",pin:false,pa:["C. Ngono","Archi Design"]},
+{id:"M6",pj:"PRJ-007",from:"Bati-Plus",role:"MOEX",su:"Ancrage façade",type:"Terrain",pr:"Haute",dt:"16/04 10:20",tx:"Besoin coupe 1/10.",pin:false,pa:["Bati-Plus","BET Tchinda"]}
+];
+var FD=[
+{cl:C.moe,tx:"Plan distrib. R+2 v1 déposé",pj:"PRJ-002",dt:"16/04 18:20",ac:"Arc. Njoya"},
+{cl:C.ok,tx:"Plans structure v3 — visa favorable",pj:"PRJ-007",dt:"16/04 17:45",ac:"S. Kamga"},
+{cl:C.warn,tx:"Arbitrage fondations — comparatif demandé",pj:"PRJ-007",dt:"15/04 16:00",ac:"M. Atangana"},
+{cl:C.err,tx:"Synoptique CVC retard 8j",pj:"PRJ-001",dt:"15/04 09:00",ac:"Système"},
+{cl:C.ok,tx:"Plan cuisine v2 validé",pj:"PRJ-005",dt:"16/04 17:00",ac:"C. Ngono"},
+{cl:C.err,tx:"PRO-DCE bloqué — 3 interfaces",pj:"PRJ-007",dt:"16/04 14:00",ac:"Système"}
 ];
 
-// ─── PROJETS MOE ───────────────────────────────────
-const PROJECTS = [
-  {
-    id: "PRJ-001", nom: "Villa Éden", loc: "Douala – Bonamoussadi", client: "J-P Fouda",
-    typo: "Construction neuve", phase: "APD", avEtudes: 62, risque: "Modéré",
-    livrProd: 14, livrAtt: 22, valAtt: 3, arbOuv: 2, intCrit: 1,
-    prochJalon: "Revue APD", dateJalon: "28/04/2026",
-    disciDom: "ARCHI", stabTech: "Stable",
-    transmAmoa: 8, transmSpoc: 5, transmMoex: 2,
-  },
-  {
-    id: "PRJ-002", nom: "Résidence Kotto", loc: "Douala – Kotto", client: "M. Ndiaye",
-    typo: "Construction neuve", phase: "APS", avEtudes: 28, risque: "Faible",
-    livrProd: 4, livrAtt: 16, valAtt: 1, arbOuv: 0, intCrit: 0,
-    prochJalon: "Validation APS", dateJalon: "10/05/2026",
-    disciDom: "ARCHI", stabTech: "En consolidation",
-    transmAmoa: 2, transmSpoc: 0, transmMoex: 0,
-  },
-  {
-    id: "PRJ-005", nom: "Agencement Akwa", loc: "Douala – Akwa", client: "C. Ngono",
-    typo: "Aménagement intérieur", phase: "PRO", avEtudes: 85, risque: "Faible",
-    livrProd: 11, livrAtt: 13, valAtt: 0, arbOuv: 1, intCrit: 0,
-    prochJalon: "DCE Aménagement", dateJalon: "22/04/2026",
-    disciDom: "ARCHI", stabTech: "Stable",
-    transmAmoa: 9, transmSpoc: 7, transmMoex: 0,
-  },
-  {
-    id: "PRJ-007", nom: "Immeuble R+4 Bastos", loc: "Yaoundé – Bastos", client: "F. Ekani",
-    typo: "Construction neuve", phase: "PRO", avEtudes: 71, risque: "Élevé",
-    livrProd: 18, livrAtt: 28, valAtt: 5, arbOuv: 4, intCrit: 3,
-    prochJalon: "Passage PRO→DCE", dateJalon: "05/05/2026",
-    disciDom: "STRU", stabTech: "Sous tension",
-    transmAmoa: 12, transmSpoc: 8, transmMoex: 0,
-  },
-];
-
-// ─── LIVRABLES TECHNIQUES ──────────────────────────
-const LIVRABLES = [
-  { id: "LIV-001", nom: "Plan de masse", pj: "PRJ-001", disc: "ARCHI", type: "Plan", phase: "APS", ver: "v3", auteur: "Arc. Njoya", date: "12/04", statut: "Validé", completude: 100, visa: "AMOA OK", obs: 0, action: "Archiver" },
-  { id: "LIV-002", nom: "Plans RDC 1/50", pj: "PRJ-001", disc: "ARCHI", type: "Plan", phase: "APD", ver: "v2", auteur: "Arc. Njoya", date: "14/04", statut: "En revue", completude: 95, visa: "En attente AMOA", obs: 2, action: "Intégrer retours" },
-  { id: "LIV-003", nom: "Note de calcul fondations", pj: "PRJ-001", disc: "STRU", type: "Note", phase: "APD", ver: "v1", auteur: "BET Tchinda", date: "10/04", statut: "En production", completude: 60, visa: "—", obs: 0, action: "Compléter §4.2" },
-  { id: "LIV-004", nom: "Plans façades Est/Ouest", pj: "PRJ-001", disc: "ARCHI", type: "Plan", phase: "APD", ver: "v1", auteur: "Arc. Njoya", date: "15/04", statut: "En production", completude: 40, visa: "—", obs: 0, action: "Finaliser côtes" },
-  { id: "LIV-005", nom: "Synoptique CVC", pj: "PRJ-001", disc: "FLUID", type: "Synoptique", phase: "APD", ver: "v1", auteur: "BET Fluides", date: "08/04", statut: "Rejeté", completude: 90, visa: "Refusé AMOA", obs: 3, action: "Corriger débit §2" },
-  { id: "LIV-006", nom: "CCTP Gros Œuvre", pj: "PRJ-007", disc: "STRU", type: "CCTP", phase: "PRO", ver: "v2", auteur: "BET Tchinda", date: "16/04", statut: "En revue", completude: 100, visa: "En attente AMOA", obs: 1, action: "Attendre visa" },
-  { id: "LIV-007", nom: "Plans structure R+1 à R+4", pj: "PRJ-007", disc: "STRU", type: "Plan", phase: "PRO", ver: "v3", auteur: "BET Tchinda", date: "15/04", statut: "Validé", completude: 100, visa: "AMOA OK", obs: 0, action: "Transmettre MOEX" },
-  { id: "LIV-008", nom: "DQE Électricité", pj: "PRJ-007", disc: "ELEC", type: "DQE", phase: "PRO", ver: "v1", auteur: "EL-Tech", date: "13/04", statut: "En production", completude: 55, visa: "—", obs: 0, action: "Attente tarifs fournisseur" },
-  { id: "LIV-009", nom: "Plan aménagement cuisine", pj: "PRJ-005", disc: "ARCHI", type: "Plan", phase: "PRO", ver: "v2", auteur: "Archi Design", date: "16/04", statut: "Validé", completude: 100, visa: "Client OK", obs: 0, action: "Archiver" },
-  { id: "LIV-010", nom: "Détails menuiseries", pj: "PRJ-005", disc: "SO", type: "Détail", phase: "PRO", ver: "v1", auteur: "Archi Design", date: "14/04", statut: "En revue", completude: 90, visa: "En attente AMOA", obs: 1, action: "Préciser quincaillerie" },
-  { id: "LIV-011", nom: "Plan distribution R+2", pj: "PRJ-002", disc: "ARCHI", type: "Plan", phase: "APS", ver: "v1", auteur: "Arc. Njoya", date: "16/04", statut: "En production", completude: 35, visa: "—", obs: 0, action: "Compléter SDB" },
-  { id: "LIV-012", nom: "Note VRD assainissement", pj: "PRJ-007", disc: "VRD", type: "Note", phase: "PRO", ver: "v1", auteur: "VRD Conseil", date: "11/04", statut: "En revue", completude: 100, visa: "En attente AMOA", obs: 2, action: "Vérifier pentes" },
-];
-
-// ─── ARBITRAGES & INTERFACES ───────────────────────
-const ARBITRAGES = [
-  { id: "ARB-001", pj: "PRJ-007", sujet: "Conflit réservations structure / gaines CVC au R+3", lots: ["Structure", "Fluides"], criticite: "Critique", impact: "Retard DCE +5j si non résolu", options: "Option A: déplacer gaine · Option B: modifier trémie", recoMoe: "Option B — moindre impact structurel", decisionnaire: "AMOA + Client", echeance: "22/04", statut: "Ouvert" },
-  { id: "ARB-002", pj: "PRJ-007", sujet: "Choix système fondation: semelles filantes vs radier", lots: ["Structure", "VRD"], criticite: "Majeur", impact: "Écart coût +8M FCFA / délai +10j", options: "Semelles filantes (éco) · Radier (sécu sismique)", recoMoe: "Radier — sol argileux confirmé par géotech", decisionnaire: "AMOA", echeance: "25/04", statut: "Ouvert" },
-  { id: "ARB-003", pj: "PRJ-001", sujet: "Interface façade / menuiserie alu — joint de dilatation", lots: ["Architecture", "Second Œuvre"], criticite: "Modéré", impact: "Risque infiltration si non traité", options: "Joint silicone · Bavette alu · Double joint", recoMoe: "Bavette alu — durabilité supérieure", decisionnaire: "MOE (interne)", echeance: "20/04", statut: "Ouvert" },
-  { id: "ARB-004", pj: "PRJ-007", sujet: "Dimensionnement groupe électrogène vs solaire hybride", lots: ["Électricité"], criticite: "Majeur", impact: "Coût +12M · Autonomie 72h vs 24h", options: "GE 100kVA · Solaire hybride · GE 60kVA + solaire", recoMoe: "GE 60kVA + solaire — meilleur TCO", decisionnaire: "Client + AMOA", echeance: "30/04", statut: "Ouvert" },
-  { id: "ARB-005", pj: "PRJ-005", sujet: "Épaisseur cloison cuisine — impact sur plan d'aménagement", lots: ["Architecture", "Second Œuvre"], criticite: "Mineur", impact: "Ajustement plan +2j", options: "Cloison 7cm · Cloison 10cm", recoMoe: "Cloison 7cm — gain espace", decisionnaire: "MOE (interne)", echeance: "18/04", statut: "En cours" },
-  { id: "ARB-006", pj: "PRJ-001", sujet: "Positionnement escalier principal — variante hélicoïdale", lots: ["Architecture", "Structure"], criticite: "Modéré", impact: "Modification plans R+1, impact structure", options: "Droit 2 volées · Hélicoïdal · Quart tournant", recoMoe: "Quart tournant — compromis espace/structure", decisionnaire: "Client", echeance: "28/04", statut: "Résolu" },
-];
-
-// ─── VISAS & COMMENTAIRES ──────────────────────────
-const VISAS = [
-  { id: "VIS-001", doc: "Plans RDC 1/50", pj: "PRJ-001", phase: "APD", ver: "v2", auteur: "S. Kamga (AMOA)", criticite: "Majeur", date: "14/04", statut: "À corriger", commentaire: "Côtes sanitaires manquantes sur SDB2. Revoir réservation VMC.", action: "Corriger et re-soumettre" },
-  { id: "VIS-002", doc: "Synoptique CVC", pj: "PRJ-001", phase: "APD", ver: "v1", auteur: "S. Kamga (AMOA)", criticite: "Bloquant", date: "09/04", statut: "À corriger", commentaire: "Débit insuffisant zone salon (norme NC 12.1). Dimensionnement à reprendre.", action: "Reprendre calcul débit" },
-  { id: "VIS-003", doc: "CCTP Gros Œuvre", pj: "PRJ-007", phase: "PRO", ver: "v2", auteur: "S. Kamga (AMOA)", criticite: "Mineur", date: "16/04", statut: "À lire", commentaire: "Article 3.4 — préciser granulométrie béton. Référence norme à ajouter.", action: "Compléter article" },
-  { id: "VIS-004", doc: "Note VRD assainissement", pj: "PRJ-007", phase: "PRO", ver: "v1", auteur: "S. Kamga (AMOA)", criticite: "Majeur", date: "12/04", statut: "À corriger", commentaire: "Pente réseau EP insuffisante (< 1%). Risque stagnation aval regard R3.", action: "Reprendre profil en long" },
-  { id: "VIS-005", doc: "Détails menuiseries", pj: "PRJ-005", phase: "PRO", ver: "v1", auteur: "S. Kamga (AMOA)", criticite: "Mineur", date: "15/04", statut: "À lire", commentaire: "Préciser référence quincaillerie et type de vitrage.", action: "Compléter fiche technique" },
-  { id: "VIS-006", doc: "Plan de masse", pj: "PRJ-001", phase: "APS", ver: "v3", auteur: "S. Kamga (AMOA)", criticite: "—", date: "10/04", statut: "Validé", commentaire: "Conforme. Visa favorable.", action: "—" },
-  { id: "VIS-007", doc: "Plans structure R+1 à R+4", pj: "PRJ-007", phase: "PRO", ver: "v3", auteur: "S. Kamga (AMOA)", criticite: "—", date: "16/04", statut: "Validé", commentaire: "Validé sans réserve.", action: "—" },
-];
-
-// ─── GED TECHNIQUE ─────────────────────────────────
-const GED_DOCS = [
-  { id: "DOC-001", nom: "Plan de masse v3", cat: "Plan", pj: "PRJ-001", phase: "APS", disc: "ARCHI", ver: "v3", date: "12/04", auteur: "Arc. Njoya", statut: "Validé", transmission: "AMOA ✓ · SPOC ✓", actif: true },
-  { id: "DOC-002", nom: "Plans RDC 1/50 v2", cat: "Plan", pj: "PRJ-001", phase: "APD", disc: "ARCHI", ver: "v2", date: "14/04", auteur: "Arc. Njoya", statut: "En revue", transmission: "AMOA", actif: true },
-  { id: "DOC-003", nom: "Plans RDC 1/50 v1", cat: "Plan", pj: "PRJ-001", phase: "APD", disc: "ARCHI", ver: "v1", date: "02/04", auteur: "Arc. Njoya", statut: "Obsolète", transmission: "—", actif: false },
-  { id: "DOC-004", nom: "Note calcul fondations v1", cat: "Note", pj: "PRJ-001", phase: "APD", disc: "STRU", ver: "v1", date: "10/04", auteur: "BET Tchinda", statut: "En production", transmission: "—", actif: true },
-  { id: "DOC-005", nom: "Synoptique CVC v1", cat: "Synoptique", pj: "PRJ-001", phase: "APD", disc: "FLUID", ver: "v1", date: "08/04", auteur: "BET Fluides", statut: "Rejeté", transmission: "—", actif: true },
-  { id: "DOC-006", nom: "CCTP Gros Œuvre v2", cat: "CCTP", pj: "PRJ-007", phase: "PRO", disc: "STRU", ver: "v2", date: "16/04", auteur: "BET Tchinda", statut: "En revue", transmission: "AMOA", actif: true },
-  { id: "DOC-007", nom: "Plans structure R+1→R+4 v3", cat: "Plan", pj: "PRJ-007", phase: "PRO", disc: "STRU", ver: "v3", date: "15/04", auteur: "BET Tchinda", statut: "Validé", transmission: "AMOA ✓ · SPOC ✓", actif: true },
-  { id: "DOC-008", nom: "DQE Électricité v1", cat: "DQE", pj: "PRJ-007", phase: "PRO", disc: "ELEC", ver: "v1", date: "13/04", auteur: "EL-Tech", statut: "En production", transmission: "—", actif: true },
-  { id: "DOC-009", nom: "Plan aménagement cuisine v2", cat: "Plan", pj: "PRJ-005", phase: "PRO", disc: "ARCHI", ver: "v2", date: "16/04", auteur: "Archi Design", statut: "Validé", transmission: "AMOA ✓ · Client ✓", actif: true },
-  { id: "DOC-010", nom: "Détails menuiseries v1", cat: "Détail", pj: "PRJ-005", phase: "PRO", disc: "SO", ver: "v1", date: "14/04", auteur: "Archi Design", statut: "En revue", transmission: "AMOA", actif: true },
-  { id: "DOC-011", nom: "Note VRD assainissement v1", cat: "Note", pj: "PRJ-007", phase: "PRO", disc: "VRD", ver: "v1", date: "11/04", auteur: "VRD Conseil", statut: "En revue", transmission: "AMOA", actif: true },
-  { id: "DOC-012", nom: "Plan distribution R+2 v1", cat: "Plan", pj: "PRJ-002", phase: "APS", disc: "ARCHI", ver: "v1", date: "16/04", auteur: "Arc. Njoya", statut: "En production", transmission: "—", actif: true },
-];
-
-// ─── MESSAGES COORDINATION ─────────────────────────
-const COORD_MSGS = [
-  { id: "MSG-001", pj: "PRJ-007", from: "S. Kamga", role: "AMOA", sujet: "Réservations R+3 — conflit gaines", type: "Arbitrage", priorite: "Haute", piece: "LIV-006", date: "16/04 14:30", preview: "Le conflit réservations / gaines CVC au R+3 doit être tranché avant vendredi..." },
-  { id: "MSG-002", pj: "PRJ-001", from: "S. Kamga", role: "AMOA", sujet: "Visa plans RDC — retours", type: "Visa", priorite: "Normale", piece: "LIV-002", date: "14/04 11:15", preview: "2 observations sur les plans RDC v2. Côtes SDB2 à compléter..." },
-  { id: "MSG-003", pj: "PRJ-007", from: "M. Atangana", role: "SPOC", sujet: "Client Ekani — choix fondations", type: "Décision client", priorite: "Haute", piece: "ARB-002", date: "15/04 16:00", preview: "Le client souhaite un comparatif détaillé des 2 options avant de valider..." },
-  { id: "MSG-004", pj: "PRJ-001", from: "BET Fluides", role: "BE partenaire", sujet: "Reprise synoptique CVC — question", type: "Technique", priorite: "Normale", piece: "LIV-005", date: "16/04 09:45", preview: "Nous reprenons le calcul débit salon. Pouvez-vous confirmer le volume exact ?" },
-  { id: "MSG-005", pj: "PRJ-005", from: "C. Ngono", role: "Client", sujet: "Validation aménagement — OK", type: "Validation", priorite: "Basse", piece: "LIV-009", date: "16/04 17:00", preview: "Plan cuisine validé. Merci pour les ajustements rapides." },
-  { id: "MSG-006", pj: "PRJ-007", from: "Bati-Plus", role: "MOEX", sujet: "Question détail ancrage façade", type: "Terrain", priorite: "Haute", piece: "—", date: "16/04 10:20", preview: "Le détail d'ancrage façade sur plan PRO n'est pas clair. Besoin coupe 1/10..." },
-];
-
-/* ═══════════════════════════════════════════════════
-   COMPOSANTS DE BASE — DESIGN SYSTEM
-   ═══════════════════════════════════════════════════ */
-
-function Badge({ children, v = "default", s = "sm" }) {
-  const m = {
-    default: { bg: C.moeL, c: "#5B21B6" },
-    success: { bg: "#D1FAE5", c: "#065F46" },
-    warning: { bg: "#FEF3C7", c: "#92400E" },
-    danger: { bg: "#FEE2E2", c: "#991B1B" },
-    info: { bg: "#DBEAFE", c: "#1E40AF" },
-    purple: { bg: "#EDE9FE", c: "#5B21B6" },
-    dark: { bg: "#F3F4F6", c: "#1F2937" },
-    active: { bg: C.secL, c: "#4FA08B" },
-    critical: { bg: "#FEE2E2", c: "#DC2626" },
-    moe: { bg: C.moeL, c: C.moe },
-  };
-  const st = m[v] || m.default;
-  return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: s === "xs" ? "1px 5px" : "2px 9px", borderRadius: 20, fontSize: s === "xs" ? 9 : 10, fontWeight: 600, background: st.bg, color: st.c, whiteSpace: "nowrap", letterSpacing: 0.2 }}>
-      {children}
-    </span>
-  );
-}
-
-function SB({ s }) {
-  const m = {
-    "Validé": "success", "Validée": "success", "AMOA OK": "success", "Client OK": "success",
-    "En revue": "info", "En production": "purple", "En cours": "info", "En attente": "warning",
-    "Rejeté": "danger", "Refusé": "danger", "Refusé AMOA": "danger",
-    "À corriger": "danger", "À lire": "warning",
-    "Ouvert": "warning", "Résolu": "success",
-    "Critique": "critical", "Majeur": "danger", "Modéré": "warning", "Mineur": "dark", "Faible": "success",
-    "Élevé": "danger",
-    "Obsolète": "dark",
-    "Bloquant": "critical",
-    "En attente AMOA": "warning",
-    "Re-soumis": "info",
-    "Stable": "success", "En consolidation": "warning", "Sous tension": "danger",
-    "Brouillon": "dark",
-  };
-  return (<Badge v={m[s] || "default"}>{s}</Badge>);
-}
-
-function Kpi({ icon: I, label, value, sub, trend, color = C.moe }) {
-  return (
-    <div style={{ background: C.w, borderRadius: 10, padding: "12px 14px", border: "1px solid " + C.brd, flex: 1, minWidth: 130 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ width: 28, height: 28, borderRadius: 7, background: color + "12", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <I size={13} color={color} />
-        </div>
-        {trend !== undefined && (
-          <span style={{ fontSize: 10, fontWeight: 600, color: trend >= 0 ? C.ok : C.err, display: "flex", alignItems: "center", gap: 1 }}>
-            {trend >= 0 ? <TrendingUp size={10} /> : <TrendingDown size={10} />}{Math.abs(trend)}%
-          </span>
-        )}
-      </div>
-      <div style={{ fontSize: 18, fontWeight: 800, color: C.dk, marginTop: 6 }}>{value}</div>
-      <div style={{ fontSize: 10, color: C.g, marginTop: 1 }}>{label}</div>
-      {sub && (<div style={{ fontSize: 9, color: C.lG }}>{sub}</div>)}
-    </div>
-  );
-}
-
-function Pr({ value, h = 5, color }) {
-  const c = color || (value >= 80 ? C.ok : value >= 40 ? C.moe : C.warn);
-  return (
-    <div style={{ width: "100%", background: "#F3F4F6", borderRadius: h, height: h, overflow: "hidden" }}>
-      <div style={{ width: Math.min(100, value) + "%", height: "100%", borderRadius: h, background: c, transition: "width 0.4s" }} />
-    </div>
-  );
-}
-
-function Cd({ children, style: es, onClick, accent }) {
-  return (
-    <div onClick={onClick} style={{
-      background: C.w, borderRadius: 10, padding: 16,
-      border: "1px solid " + C.brd,
-      borderTop: accent ? "3px solid " + accent : undefined,
-      cursor: onClick ? "pointer" : "default", ...es
-    }}>
-      {children}
-    </div>
-  );
-}
-
-function Bt({ children, v = "primary", icon: I, onClick, small }) {
-  const p = v === "primary";
-  return (
-    <button onClick={onClick} style={{
-      display: "inline-flex", alignItems: "center", gap: 4, borderRadius: 6, fontWeight: 600,
-      cursor: "pointer", fontSize: small ? 10 : 11, padding: small ? "3px 8px" : "5px 11px",
-      background: p ? C.moe : C.bgL, color: p ? "#fff" : C.dkG,
-      border: p ? "none" : "1px solid " + C.brd
-    }}>
-      {I && (<I size={small ? 10 : 12} />)}{children}
-    </button>
-  );
-}
-
-function ST({ children, icon: I, right }) {
-  return (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-        {I && <I size={14} color={C.moe} />}
-        <h3 style={{ fontSize: 13, fontWeight: 700, color: C.dk, margin: 0 }}>{children}</h3>
-      </div>
-      {right}
-    </div>
-  );
-}
-
-function Tbl({ cols, data, compact }) {
-  return (
-    <div style={{ overflowX: "auto", borderRadius: 8, border: "1px solid " + C.brd }}>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: compact ? 10 : 11 }}>
-        <thead>
-          <tr style={{ background: C.bgL }}>
-            {cols.map((c, i) => (
-              <th key={i} style={{ padding: compact ? "6px 8px" : "8px 10px", textAlign: "left", fontWeight: 600, color: C.g, fontSize: 9, textTransform: "uppercase", letterSpacing: 0.5, borderBottom: "1px solid " + C.brd }}>
-                {c.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((r, ri) => (
-            <tr key={ri} style={{ borderBottom: ri < data.length - 1 ? "1px solid " + C.brd : "none" }}>
-              {cols.map((c, ci) => (
-                <td key={ci} style={{ padding: compact ? "6px 8px" : "8px 10px", color: C.dkG }}>
-                  {c.render ? c.render(r) : r[c.key]}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function PhaseChip({ phase, active }) {
-  const idx = PHASES_CONC.indexOf(phase);
-  return (
-    <div style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-      {PHASES_CONC.map((ph, i) => (
-        <div key={ph} style={{
-          padding: "2px 7px", borderRadius: 4, fontSize: 9, fontWeight: 700,
-          background: ph === phase ? C.moe : i < idx ? C.ok + "14" : C.bgL,
-          color: ph === phase ? "#fff" : i < idx ? C.ok : C.lG,
-          border: "1px solid " + (ph === phase ? C.moe : i < idx ? C.ok + "30" : C.brd),
-        }}>
-          {ph}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function DiscBadge({ code }) {
-  const d = DISCIPLINES.find(x => x.code === code);
-  if (!d) return null;
-  return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "1px 7px", borderRadius: 4, fontSize: 9, fontWeight: 600, background: d.color + "12", color: d.color, border: "1px solid " + d.color + "25" }}>
-      {d.label}
-    </span>
-  );
-}
-
-function AlertRow({ icon: I, text, color, tag }) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 6, background: color + "06", marginBottom: 4, borderLeft: "3px solid " + color }}>
-      <I size={12} color={color} style={{ flexShrink: 0 }} />
-      <span style={{ flex: 1, fontSize: 11, color: C.dkG, lineHeight: 1.4 }}>{text}</span>
-      {tag && <Badge v={tag.v || "default"} s="xs">{tag.label}</Badge>}
-    </div>
-  );
-}
-
-function MiniStat({ label, value, color }) {
-  return (
-    <div style={{ padding: "4px 8px", borderRadius: 4, background: (color || C.moe) + "08", textAlign: "center", minWidth: 60 }}>
-      <div style={{ fontSize: 14, fontWeight: 800, color: color || C.moe }}>{value}</div>
-      <div style={{ fontSize: 8, color: C.g, marginTop: 1 }}>{label}</div>
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════
-   NAVIGATION MOE
-   ═══════════════════════════════════════════════════ */
-
-const MOE_NAV = [
-  { k: "cockpit", l: "Cockpit MOE", i: LayoutGrid },
-  { k: "projets", l: "Mes Projets", i: Layers },
-  { k: "phases", l: "Phases & Planning", i: Calendar },
-  { k: "livrables", l: "Livrables", i: FileText },
-  { k: "interfaces", l: "Interfaces & Arbitrages", i: GitMerge },
-  { k: "visas", l: "Visas & Commentaires", i: Eye },
-  { k: "ged", l: "GED Technique", i: FolderOpen },
-  { k: "coord", l: "Coordination", i: MessageSquare },
-  { k: "kpi", l: "KPI & Analytics", i: BarChart3 },
-  { k: "ia", l: "IA KOMA", i: Brain },
-];
-
-/* ═══════════════════════════════════════════════════
-   PAGE 1 — COCKPIT MOE
-   ═══════════════════════════════════════════════════ */
-
-function PageCockpit() {
-  const totalLivr = LIVRABLES.length;
-  const enProd = LIVRABLES.filter(l => l.statut === "En production").length;
-  const enRevue = LIVRABLES.filter(l => l.statut === "En revue").length;
-  const valides = LIVRABLES.filter(l => l.statut === "Validé").length;
-  const rejetes = LIVRABLES.filter(l => l.statut === "Rejeté").length;
-  const arbOuv = ARBITRAGES.filter(a => a.statut === "Ouvert").length;
-  const visaAtt = VISAS.filter(v => v.statut === "À corriger" || v.statut === "À lire").length;
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      {/* HEADER */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-        <div>
-          <div style={{ fontSize: 10, color: C.moe, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 }}>Cockpit MOE</div>
-          <h2 style={{ fontSize: 20, fontWeight: 800, color: C.dk, margin: "2px 0 0" }}>Tour de contrôle — Conception</h2>
-          <p style={{ fontSize: 11, color: C.g, margin: "2px 0 0" }}>Jeudi 17 Avril 2026 · 4 projets actifs</p>
-        </div>
-        <div style={{ display: "flex", gap: 6 }}>
-          <Bt icon={RefreshCw} v="ghost" small>Actualiser</Bt>
-          <Bt icon={Download} v="ghost" small>Export</Bt>
-        </div>
-      </div>
-
-      {/* KPI EXÉCUTIF */}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <Kpi icon={Layers} label="Projets suivis" value="4" sub="2 en phase PRO" />
-        <Kpi icon={FileText} label="Livrables en production" value={String(enProd)} color={C.moe} />
-        <Kpi icon={Eye} label="En revue AMOA" value={String(enRevue)} color={C.info} />
-        <Kpi icon={CheckCircle2} label="Validés" value={String(valides)} color={C.ok} trend={15} />
-        <Kpi icon={X} label="Rejetés / à corriger" value={String(rejetes)} color={C.err} />
-        <Kpi icon={GitMerge} label="Interfaces critiques" value="3" color={C.err} />
-        <Kpi icon={Scale} label="Arbitrages ouverts" value={String(arbOuv)} color={C.warn} />
-        <Kpi icon={Clock} label="Visas en attente" value={String(visaAtt)} color={C.warn} />
-      </div>
-
-      {/* PRIORITÉS DU JOUR + CHARGE */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-        <Cd accent={C.moe}>
-          <ST icon={Flag}>Priorités du jour</ST>
-          <AlertRow icon={AlertTriangle} text="Synoptique CVC rejeté — reprendre calcul débit salon (PRJ-001)" color={C.err} tag={{ label: "Bloquant", v: "critical" }} />
-          <AlertRow icon={Pen} text="Plans RDC v2 — côtes SDB2 manquantes, corriger avant re-soumission" color={C.warn} tag={{ label: "Correction", v: "warning" }} />
-          <AlertRow icon={GitMerge} text="Conflit réservations structure/CVC R+3 (PRJ-007) — arbitrage urgent" color={C.err} tag={{ label: "Interface", v: "danger" }} />
-          <AlertRow icon={Eye} text="Visa AMOA CCTP Gros Œuvre v2 — en attente depuis 1j" color={C.info} tag={{ label: "Visa", v: "info" }} />
-          <AlertRow icon={ArrowRight} text="Passage APD→PRO Villa Éden — 3 livrables encore en production" color={C.moe} tag={{ label: "Phase", v: "moe" }} />
-          <AlertRow icon={FileText} text="Note VRD assainissement — pentes EP à reprendre (PRJ-007)" color={C.warn} tag={{ label: "Correction", v: "warning" }} />
-          <AlertRow icon={Archive} text="Plans structure R+1→R+4 validés — transmettre MOEX" color={C.ok} tag={{ label: "Transmission", v: "success" }} />
-        </Cd>
-
-        <Cd accent={C.info}>
-          <ST icon={BarChart3}>Charge de production</ST>
-          <div style={{ marginBottom: 10 }}>
-            {PROJECTS.map(p => (
-              <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderBottom: "1px solid " + C.brd }}>
-                <span style={{ fontSize: 10, fontWeight: 600, color: C.dk, minWidth: 120 }}>{p.nom}</span>
-                <div style={{ flex: 1 }}><Pr value={(p.livrProd / p.livrAtt) * 100} h={6} /></div>
-                <span style={{ fontSize: 10, fontWeight: 700, color: C.moe, minWidth: 40, textAlign: "right" }}>{p.livrProd}/{p.livrAtt}</span>
-              </div>
-            ))}
-          </div>
-          <div style={{ fontSize: 10, color: C.g, marginBottom: 6, fontWeight: 600 }}>Discipline la plus chargée</div>
-          <div style={{ display: "flex", gap: 6 }}>
-            {[{ d: "ARCHI", n: 7 }, { d: "STRU", n: 4 }, { d: "FLUID", n: 1 }, { d: "ELEC", n: 1 }, { d: "VRD", n: 1 }, { d: "SO", n: 1 }].map(x => {
-              const disc = DISCIPLINES.find(dd => dd.code === x.d);
-              return (
-                <div key={x.d} style={{ padding: "3px 7px", borderRadius: 4, background: disc.color + "10", fontSize: 9, fontWeight: 700, color: disc.color }}>
-                  {disc.label.split(" ")[0]} ({x.n})
-                </div>
-              );
-            })}
-          </div>
-        </Cd>
-      </div>
-
-      {/* PROJETS SOUS SURVEILLANCE */}
-      <Cd>
-        <ST icon={AlertTriangle}>Projets sous surveillance</ST>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 10 }}>
-          {PROJECTS.map(p => (
-            <div key={p.id} style={{ border: "1px solid " + (p.risque === "Élevé" ? C.err + "40" : C.brd), borderRadius: 8, padding: 12, background: p.risque === "Élevé" ? C.err + "03" : C.w }}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                <div>
-                  <span style={{ fontFamily: "monospace", fontSize: 9, color: C.moe }}>{p.id}</span>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: C.dk }}>{p.nom}</div>
-                  <div style={{ fontSize: 10, color: C.g }}><MapPin size={9} style={{ display: "inline" }} /> {p.loc}</div>
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 3 }}>
-                  <SB s={p.risque} />
-                  <Badge v="purple" s="xs">{p.typo}</Badge>
-                </div>
-              </div>
-              <PhaseChip phase={p.phase} />
-              <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, marginBottom: 3 }}>
-                <span style={{ fontSize: 10, color: C.g }}>Avancement études</span>
-                <span style={{ fontSize: 10, fontWeight: 700, color: C.moe }}>{p.avEtudes}%</span>
-              </div>
-              <Pr value={p.avEtudes} h={5} />
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 4, marginTop: 8 }}>
-                <MiniStat label="Livrables" value={p.livrProd + "/" + p.livrAtt} color={C.moe} />
-                <MiniStat label="Valid. att." value={String(p.valAtt)} color={p.valAtt > 2 ? C.warn : C.ok} />
-                <MiniStat label="Arbitrages" value={String(p.arbOuv)} color={p.arbOuv > 2 ? C.err : C.ok} />
-                <MiniStat label="Interfaces" value={String(p.intCrit)} color={p.intCrit > 0 ? C.err : C.ok} />
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, padding: "4px 6px", borderRadius: 4, background: C.bgL }}>
-                <span style={{ fontSize: 9, color: C.g }}>Prochain jalon</span>
-                <span style={{ fontSize: 9, fontWeight: 700, color: C.dk }}>{p.prochJalon} — {p.dateJalon}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </Cd>
-
-      {/* SYNTHÈSE MOE DU JOUR */}
-      <Cd style={{ background: C.moe + "04", border: "1px solid " + C.moe + "18" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
-          <Brain size={14} color={C.moe} />
-          <span style={{ fontSize: 12, fontWeight: 700, color: C.dk }}>Synthèse MOE du jour</span>
-        </div>
-        <div style={{ fontSize: 11, color: C.dkG, lineHeight: 1.7 }}>
-          <b>PRJ-007 (Immeuble Bastos)</b> reste le projet le plus exigeant : 4 arbitrages ouverts dont un conflit structure/CVC critique au R+3. Le passage PRO→DCE prévu le 05/05 est conditionné par la résolution de l'interface réservations et la validation du CCTP GO. <b>PRJ-001 (Villa Éden)</b> nécessite la correction du synoptique CVC (rejeté) et la reprise des côtes plans RDC avant re-soumission AMOA. Plans structure R+1→R+4 validés côté Bastos — à transmettre au MOEX sans délai. <b>PRJ-005</b> proche de la clôture PRO — reste 2 livrables. <b>PRJ-002</b> en phase APS, rythme normal, aucun blocage.
-        </div>
-      </Cd>
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════
-   PAGE 2 — MES PROJETS
-   ═══════════════════════════════════════════════════ */
-
-function PageProjets() {
-  const [filtre, setFiltre] = useState("Tous");
-
-  const filtered = filtre === "Tous" ? PROJECTS
-    : filtre === "Risque élevé" ? PROJECTS.filter(p => p.risque === "Élevé")
-    : filtre === "Arbitrage ouvert" ? PROJECTS.filter(p => p.arbOuv > 0)
-    : PROJECTS.filter(p => p.phase === filtre);
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div>
-        <div style={{ fontSize: 10, color: C.moe, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 }}>Portefeuille MOE</div>
-        <h2 style={{ fontSize: 20, fontWeight: 800, color: C.dk, margin: "2px 0 0" }}>Mes Projets</h2>
-        <p style={{ fontSize: 11, color: C.g, margin: "2px 0 0" }}>4 projets · Vue production & coordination</p>
-      </div>
-
-      <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-        {["Tous", "APS", "APD", "PRO", "DCE", "Risque élevé", "Arbitrage ouvert"].map(f => (
-          <button key={f} onClick={() => setFiltre(f)} style={{
-            padding: "4px 10px", borderRadius: 5, fontSize: 10, fontWeight: 600, cursor: "pointer",
-            background: filtre === f ? C.moe : C.bgL, color: filtre === f ? "#fff" : C.g,
-            border: filtre === f ? "none" : "1px solid " + C.brd,
-          }}>{f}</button>
-        ))}
-      </div>
-
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <Kpi icon={Layers} label="Projets" value={String(PROJECTS.length)} color={C.moe} />
-        <Kpi icon={FileText} label="Livrables total" value={String(LIVRABLES.length)} color={C.info} />
-        <Kpi icon={Scale} label="Arbitrages ouverts" value={String(ARBITRAGES.filter(a => a.statut === "Ouvert").length)} color={C.warn} />
-        <Kpi icon={AlertTriangle} label="Projets sous tension" value="1" color={C.err} />
-      </div>
-
-      <Tbl cols={[
-        { key: "id", label: "Réf.", render: r => <span style={{ fontFamily: "monospace", fontSize: 9, color: C.moe, fontWeight: 600 }}>{r.id}</span> },
-        { key: "nom", label: "Projet", render: r => <div><div style={{ fontWeight: 700 }}>{r.nom}</div><div style={{ fontSize: 9, color: C.g }}>{r.loc}</div></div> },
-        { key: "phase", label: "Phase", render: r => <Badge v="purple">{r.phase}</Badge> },
-        { key: "disciDom", label: "Discipline", render: r => <DiscBadge code={r.disciDom} /> },
-        { key: "avEtudes", label: "Production", render: r => <div style={{ display: "flex", alignItems: "center", gap: 5, minWidth: 80 }}><Pr value={r.avEtudes} h={5} /><span style={{ fontSize: 9, fontWeight: 700 }}>{r.avEtudes}%</span></div> },
-        { key: "livrProd", label: "Livrables", render: r => <span style={{ fontWeight: 700 }}>{r.livrProd}/{r.livrAtt}</span> },
-        { key: "valAtt", label: "Valid. att.", render: r => <span style={{ fontWeight: 700, color: r.valAtt > 0 ? C.warn : C.ok }}>{r.valAtt}</span> },
-        { key: "arbOuv", label: "Arbitr.", render: r => <span style={{ fontWeight: 700, color: r.arbOuv > 0 ? C.err : C.ok }}>{r.arbOuv}</span> },
-        { key: "stabTech", label: "Stabilité", render: r => <SB s={r.stabTech} /> },
-        { key: "prochJalon", label: "Prochain jalon", render: r => <div><div style={{ fontSize: 10, fontWeight: 600 }}>{r.prochJalon}</div><div style={{ fontSize: 9, color: C.g }}>{r.dateJalon}</div></div> },
-      ]} data={filtered} />
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════
-   PAGE 3 — PHASES & PLANNING ÉTUDES
-   ═══════════════════════════════════════════════════ */
-
-function PagePhases() {
-  const phasesData = [
-    { phase: "APS", projets: [{ nom: "Résidence Kotto", id: "PRJ-002", av: 28, att: 6, rec: 2, val: 0, bloq: 0, jalon: "Validation APS — 10/05" }] },
-    { phase: "APD", projets: [{ nom: "Villa Éden", id: "PRJ-001", av: 62, att: 8, rec: 5, val: 3, bloq: 1, jalon: "Revue APD — 28/04" }] },
-    { phase: "PRO", projets: [
-      { nom: "Agencement Akwa", id: "PRJ-005", av: 85, att: 5, rec: 4, val: 3, bloq: 0, jalon: "DCE Aménagement — 22/04" },
-      { nom: "Immeuble Bastos", id: "PRJ-007", av: 71, att: 12, rec: 8, val: 3, bloq: 2, jalon: "Passage PRO→DCE — 05/05" },
-    ]},
-    { phase: "DCE", projets: [] },
-    { phase: "ACT", projets: [] },
-  ];
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div>
-        <div style={{ fontSize: 10, color: C.moe, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 }}>Planning Études</div>
-        <h2 style={{ fontSize: 20, fontWeight: 800, color: C.dk, margin: "2px 0 0" }}>Phases & Planning Études</h2>
-        <p style={{ fontSize: 11, color: C.g, margin: "2px 0 0" }}>Ossature technique des projets · APS → ACT</p>
-      </div>
-
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <Kpi icon={Calendar} label="Projets en APS" value="1" color={C.info} />
-        <Kpi icon={Calendar} label="Projets en APD" value="1" color={C.moe} />
-        <Kpi icon={Calendar} label="Projets en PRO" value="2" color={C.ok} />
-        <Kpi icon={AlertTriangle} label="Passages bloqués" value="1" color={C.err} sub="PRJ-001 APD→PRO" />
-      </div>
-
-      {phasesData.map(pd => (
-        <Cd key={pd.phase} accent={pd.projets.length > 0 ? C.moe : undefined} style={{ opacity: pd.projets.length === 0 ? 0.45 : 1 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: pd.projets.length > 0 ? 10 : 0 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 8, background: C.moe + "12", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, color: C.moe }}>{pd.phase}</div>
-            <div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: C.dk }}>{pd.phase === "APS" ? "Avant-Projet Sommaire" : pd.phase === "APD" ? "Avant-Projet Définitif" : pd.phase === "PRO" ? "Études de Projet" : pd.phase === "DCE" ? "Dossier Consultation Entreprises" : "Assistance Contrats Travaux"}</div>
-              <div style={{ fontSize: 10, color: C.g }}>{pd.projets.length} projet{pd.projets.length > 1 ? "s" : ""} en cours</div>
-            </div>
-          </div>
-          {pd.projets.map(pj => (
-            <div key={pj.id} style={{ padding: 10, borderRadius: 7, border: "1px solid " + C.brd, background: C.bgL, marginBottom: 6 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ fontFamily: "monospace", fontSize: 9, color: C.moe }}>{pj.id}</span>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: C.dk }}>{pj.nom}</span>
-                </div>
-                <Badge v="moe">{pj.jalon}</Badge>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                <span style={{ fontSize: 10, color: C.g }}>Avancement phase</span>
-                <span style={{ fontSize: 10, fontWeight: 700, color: C.moe }}>{pj.av}%</span>
-              </div>
-              <Pr value={pj.av} h={6} />
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 6, marginTop: 8 }}>
-                <MiniStat label="Attendus" value={String(pj.att)} color={C.g} />
-                <MiniStat label="Reçus" value={String(pj.rec)} color={C.info} />
-                <MiniStat label="Validés" value={String(pj.val)} color={C.ok} />
-                <MiniStat label="Bloquants" value={String(pj.bloq)} color={pj.bloq > 0 ? C.err : C.ok} />
-                <MiniStat label="Restants" value={String(pj.att - pj.rec)} color={C.warn} />
-              </div>
-              {pj.bloq > 0 && (
-                <div style={{ marginTop: 6, padding: "4px 8px", borderRadius: 4, background: C.err + "06", fontSize: 10, color: C.err, fontWeight: 600 }}>
-                  ⚠ {pj.bloq} livrable(s) bloquant(s) le passage de phase
-                </div>
-              )}
-            </div>
-          ))}
-          {pd.projets.length === 0 && (
-            <div style={{ fontSize: 10, color: C.lG, fontStyle: "italic", marginTop: 4 }}>Aucun projet en phase {pd.phase} actuellement</div>
-          )}
-        </Cd>
-      ))}
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════
-   PAGE 4 — LIVRABLES TECHNIQUES
-   ═══════════════════════════════════════════════════ */
-
-function PageLivrables() {
-  const [groupBy, setGroupBy] = useState("phase");
-
-  const grouped = useMemo(() => {
-    if (groupBy === "phase") {
-      const g = {};
-      LIVRABLES.forEach(l => { if (!g[l.phase]) g[l.phase] = []; g[l.phase].push(l); });
-      return Object.entries(g);
-    }
-    if (groupBy === "discipline") {
-      const g = {};
-      LIVRABLES.forEach(l => { if (!g[l.disc]) g[l.disc] = []; g[l.disc].push(l); });
-      return Object.entries(g);
-    }
-    const g = {};
-    LIVRABLES.forEach(l => { if (!g[l.pj]) g[l.pj] = []; g[l.pj].push(l); });
-    return Object.entries(g);
-  }, [groupBy]);
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-        <div>
-          <div style={{ fontSize: 10, color: C.moe, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 }}>Production documentaire</div>
-          <h2 style={{ fontSize: 20, fontWeight: 800, color: C.dk, margin: "2px 0 0" }}>Livrables Techniques</h2>
-          <p style={{ fontSize: 11, color: C.g, margin: "2px 0 0" }}>{LIVRABLES.length} livrables · Centre de production MOE</p>
-        </div>
-        <div style={{ display: "flex", gap: 4 }}>
-          {["phase", "discipline", "projet"].map(g => (
-            <button key={g} onClick={() => setGroupBy(g)} style={{
-              padding: "4px 10px", borderRadius: 5, fontSize: 10, fontWeight: 600, cursor: "pointer",
-              background: groupBy === g ? C.moe : C.bgL, color: groupBy === g ? "#fff" : C.g,
-              border: groupBy === g ? "none" : "1px solid " + C.brd,
-            }}>Par {g}</button>
-          ))}
-        </div>
-      </div>
-
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <Kpi icon={FileText} label="En production" value={String(LIVRABLES.filter(l => l.statut === "En production").length)} color={C.moe} />
-        <Kpi icon={Eye} label="En revue" value={String(LIVRABLES.filter(l => l.statut === "En revue").length)} color={C.info} />
-        <Kpi icon={CheckCircle2} label="Validés" value={String(LIVRABLES.filter(l => l.statut === "Validé").length)} color={C.ok} />
-        <Kpi icon={X} label="Rejetés" value={String(LIVRABLES.filter(l => l.statut === "Rejeté").length)} color={C.err} />
-      </div>
-
-      {grouped.map(([key, items]) => (
-        <Cd key={key}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
-            {groupBy === "discipline" ? <DiscBadge code={key} /> : <Badge v="purple">{groupBy === "phase" ? key : PROJECTS.find(p => p.id === key)?.nom || key}</Badge>}
-            <span style={{ fontSize: 10, color: C.g }}>{items.length} livrable{items.length > 1 ? "s" : ""}</span>
-          </div>
-          <Tbl compact cols={[
-            { key: "id", label: "Réf.", render: r => <span style={{ fontFamily: "monospace", fontSize: 8, color: C.moe }}>{r.id}</span> },
-            { key: "nom", label: "Livrable", render: r => <span style={{ fontWeight: 600, fontSize: 10 }}>{r.nom}</span> },
-            { key: "pj", label: "Projet", render: r => <Badge v="dark" s="xs">{r.pj}</Badge> },
-            { key: "disc", label: "Discipline", render: r => <DiscBadge code={r.disc} /> },
-            { key: "type", label: "Type" },
-            { key: "ver", label: "Ver.", render: r => <span style={{ fontFamily: "monospace", fontWeight: 700, color: C.moe }}>{r.ver}</span> },
-            { key: "auteur", label: "Auteur" },
-            { key: "date", label: "MAJ" },
-            { key: "completude", label: "Compl.", render: r => <div style={{ display: "flex", alignItems: "center", gap: 4, minWidth: 50 }}><Pr value={r.completude} h={4} /><span style={{ fontSize: 8, fontWeight: 700 }}>{r.completude}%</span></div> },
-            { key: "statut", label: "Statut", render: r => <SB s={r.statut} /> },
-            { key: "obs", label: "Obs.", render: r => r.obs > 0 ? <Badge v="warning" s="xs">{r.obs}</Badge> : <span style={{ color: C.lG }}>—</span> },
-            { key: "action", label: "Action", render: r => <span style={{ fontSize: 9, color: C.moe, fontWeight: 600 }}>{r.action}</span> },
-          ]} data={items} />
-        </Cd>
-      ))}
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════
-   PAGE 5 — INTERFACES & ARBITRAGES
-   ═══════════════════════════════════════════════════ */
-
-function PageInterfaces() {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div>
-        <div style={{ fontSize: 10, color: C.moe, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 }}>Coordination technique</div>
-        <h2 style={{ fontSize: 20, fontWeight: 800, color: C.dk, margin: "2px 0 0" }}>Interfaces & Arbitrages</h2>
-        <p style={{ fontSize: 11, color: C.g, margin: "2px 0 0" }}>Centre de coordination technique — {ARBITRAGES.length} sujets</p>
-      </div>
-
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <Kpi icon={Scale} label="Arbitrages ouverts" value={String(ARBITRAGES.filter(a => a.statut === "Ouvert").length)} color={C.warn} />
-        <Kpi icon={GitMerge} label="Interfaces critiques" value={String(ARBITRAGES.filter(a => a.criticite === "Critique").length)} color={C.err} />
-        <Kpi icon={CheckCircle2} label="Résolus" value={String(ARBITRAGES.filter(a => a.statut === "Résolu").length)} color={C.ok} />
-        <Kpi icon={Clock} label="Échéance < 5j" value="3" color={C.warn} />
-      </div>
-
-      {ARBITRAGES.map(a => (
-        <Cd key={a.id} accent={a.criticite === "Critique" ? C.err : a.criticite === "Majeur" ? C.warn : undefined} style={a.statut === "Résolu" ? { opacity: 0.6 } : {}}>
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontFamily: "monospace", fontSize: 9, color: C.moe, fontWeight: 600 }}>{a.id}</span>
-              <Badge v="dark" s="xs">{a.pj}</Badge>
-              <SB s={a.criticite} />
-              <SB s={a.statut} />
-            </div>
-            <span style={{ fontSize: 9, color: C.g }}>Échéance: <b style={{ color: C.dk }}>{a.echeance}</b></span>
-          </div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.dk, marginBottom: 4 }}>{a.sujet}</div>
-          <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
-            {a.lots.map(l => <Badge key={l} v="dark" s="xs">{l}</Badge>)}
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-            <div style={{ padding: 8, borderRadius: 5, background: C.bgL, border: "1px solid " + C.brd }}>
-              <div style={{ fontSize: 9, fontWeight: 600, color: C.g, marginBottom: 2 }}>Impact probable</div>
-              <div style={{ fontSize: 10, color: C.dkG }}>{a.impact}</div>
-            </div>
-            <div style={{ padding: 8, borderRadius: 5, background: C.bgL, border: "1px solid " + C.brd }}>
-              <div style={{ fontSize: 9, fontWeight: 600, color: C.g, marginBottom: 2 }}>Options</div>
-              <div style={{ fontSize: 10, color: C.dkG }}>{a.options}</div>
-            </div>
-          </div>
-          <div style={{ marginTop: 8, padding: 8, borderRadius: 5, background: C.moe + "06", border: "1px solid " + C.moe + "18" }}>
-            <div style={{ fontSize: 9, fontWeight: 700, color: C.moe, marginBottom: 2 }}>Recommandation MOE</div>
-            <div style={{ fontSize: 10, color: C.dkG }}>{a.recoMoe}</div>
-          </div>
-          <div style={{ marginTop: 6, display: "flex", justifyContent: "space-between", fontSize: 9, color: C.g }}>
-            <span>Décisionnaire: <b style={{ color: C.dk }}>{a.decisionnaire}</b></span>
-          </div>
-        </Cd>
-      ))}
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════
-   PAGE 6 — VISAS & COMMENTAIRES
-   ═══════════════════════════════════════════════════ */
-
-function PageVisas() {
-  const [filtre, setFiltre] = useState("Tous");
-  const filtered = filtre === "Tous" ? VISAS : VISAS.filter(v => v.statut === filtre);
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div>
-        <div style={{ fontSize: 10, color: C.moe, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 }}>Relecture & Observations</div>
-        <h2 style={{ fontSize: 20, fontWeight: 800, color: C.dk, margin: "2px 0 0" }}>Visas & Commentaires</h2>
-        <p style={{ fontSize: 11, color: C.g, margin: "2px 0 0" }}>Centre de traitement des observations AMOA</p>
-      </div>
-
-      <div style={{ display: "flex", gap: 4 }}>
-        {["Tous", "À corriger", "À lire", "Validé"].map(f => (
-          <button key={f} onClick={() => setFiltre(f)} style={{
-            padding: "4px 10px", borderRadius: 5, fontSize: 10, fontWeight: 600, cursor: "pointer",
-            background: filtre === f ? C.moe : C.bgL, color: filtre === f ? "#fff" : C.g,
-            border: filtre === f ? "none" : "1px solid " + C.brd,
-          }}>{f} ({VISAS.filter(v => f === "Tous" || v.statut === f).length})</button>
-        ))}
-      </div>
-
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <Kpi icon={AlertTriangle} label="À corriger" value={String(VISAS.filter(v => v.statut === "À corriger").length)} color={C.err} />
-        <Kpi icon={Eye} label="À lire" value={String(VISAS.filter(v => v.statut === "À lire").length)} color={C.warn} />
-        <Kpi icon={CheckCircle2} label="Validés" value={String(VISAS.filter(v => v.statut === "Validé").length)} color={C.ok} />
-      </div>
-
-      {filtered.map(v => (
-        <Cd key={v.id} accent={v.statut === "À corriger" ? C.err : v.statut === "À lire" ? C.warn : C.ok} style={v.statut === "Validé" ? { opacity: 0.65 } : {}}>
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span style={{ fontFamily: "monospace", fontSize: 9, color: C.moe, fontWeight: 600 }}>{v.id}</span>
-              <Badge v="dark" s="xs">{v.pj}</Badge>
-              <Badge v="purple" s="xs">{v.phase}</Badge>
-              <SB s={v.statut} />
-              {v.criticite !== "—" && <SB s={v.criticite} />}
-            </div>
-            <span style={{ fontSize: 9, color: C.g }}>{v.date}</span>
-          </div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: C.dk, marginBottom: 2 }}>{v.doc} <span style={{ fontFamily: "monospace", fontSize: 10, color: C.moe }}>{v.ver}</span></div>
-          <div style={{ fontSize: 10, color: C.g, marginBottom: 6 }}>Par: {v.auteur}</div>
-          <div style={{ padding: 8, borderRadius: 5, background: C.bgL, border: "1px solid " + C.brd, marginBottom: 6 }}>
-            <div style={{ fontSize: 10, color: C.dkG, lineHeight: 1.5 }}>{v.commentaire}</div>
-          </div>
-          {v.action !== "—" && (
-            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <ArrowRight size={10} color={C.moe} />
-              <span style={{ fontSize: 10, fontWeight: 600, color: C.moe }}>{v.action}</span>
-            </div>
-          )}
-        </Cd>
-      ))}
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════
-   PAGE 7 — GED TECHNIQUE
-   ═══════════════════════════════════════════════════ */
-
-function PageGED() {
-  const [vue, setVue] = useState("projet");
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-        <div>
-          <div style={{ fontSize: 10, color: C.moe, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 }}>GED Technique</div>
-          <h2 style={{ fontSize: 20, fontWeight: 800, color: C.dk, margin: "2px 0 0" }}>Gestion Documentaire</h2>
-          <p style={{ fontSize: 11, color: C.g, margin: "2px 0 0" }}>{GED_DOCS.length} documents · Centre documentaire technique premium</p>
-        </div>
-        <div style={{ display: "flex", gap: 6 }}>
-          <Bt icon={Upload}>Téléverser</Bt>
-          <Bt icon={Download} v="ghost">Exporter registre</Bt>
-        </div>
-      </div>
-
-      <div style={{ display: "flex", gap: 4 }}>
-        {["projet", "phase", "discipline", "statut"].map(v => (
-          <button key={v} onClick={() => setVue(v)} style={{
-            padding: "4px 10px", borderRadius: 5, fontSize: 10, fontWeight: 600, cursor: "pointer",
-            background: vue === v ? C.moe : C.bgL, color: vue === v ? "#fff" : C.g,
-            border: vue === v ? "none" : "1px solid " + C.brd,
-          }}>Par {v}</button>
-        ))}
-      </div>
-
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <Kpi icon={FolderOpen} label="Documents actifs" value={String(GED_DOCS.filter(d => d.actif).length)} color={C.moe} />
-        <Kpi icon={Eye} label="En revue" value={String(GED_DOCS.filter(d => d.statut === "En revue").length)} color={C.info} />
-        <Kpi icon={CheckCircle2} label="Validés" value={String(GED_DOCS.filter(d => d.statut === "Validé").length)} color={C.ok} />
-        <Kpi icon={Archive} label="Obsolètes" value={String(GED_DOCS.filter(d => !d.actif).length)} color={C.g} />
-      </div>
-
-      <Tbl cols={[
-        { key: "id", label: "Réf.", render: r => <span style={{ fontFamily: "monospace", fontSize: 8, color: C.moe }}>{r.id}</span> },
-        { key: "nom", label: "Document", render: r => <div><span style={{ fontWeight: 600, fontSize: 10 }}>{r.nom}</span>{!r.actif && <Badge v="dark" s="xs" style={{ marginLeft: 4 }}>Obsolète</Badge>}</div> },
-        { key: "cat", label: "Cat." },
-        { key: "pj", label: "Projet", render: r => <Badge v="dark" s="xs">{r.pj}</Badge> },
-        { key: "phase", label: "Phase", render: r => <Badge v="purple" s="xs">{r.phase}</Badge> },
-        { key: "disc", label: "Discipline", render: r => <DiscBadge code={r.disc} /> },
-        { key: "ver", label: "Ver.", render: r => <span style={{ fontFamily: "monospace", fontWeight: 700, color: C.moe }}>{r.ver}</span> },
-        { key: "date", label: "Date" },
-        { key: "auteur", label: "Auteur" },
-        { key: "statut", label: "Statut", render: r => <SB s={r.statut} /> },
-        { key: "transmission", label: "Transmission", render: r => <span style={{ fontSize: 9, color: r.transmission === "—" ? C.lG : C.ok }}>{r.transmission}</span> },
-      ]} data={GED_DOCS} />
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════
-   PAGE 8 — COORDINATION / MESSAGERIE
-   ═══════════════════════════════════════════════════ */
-
-function PageCoord() {
-  const [selMsg, setSelMsg] = useState(0);
-  const msg = COORD_MSGS[selMsg];
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div>
-        <div style={{ fontSize: 10, color: C.moe, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 }}>Coordination technique</div>
-        <h2 style={{ fontSize: 20, fontWeight: 800, color: C.dk, margin: "2px 0 0" }}>Messagerie & Coordination</h2>
-        <p style={{ fontSize: 11, color: C.g, margin: "2px 0 0" }}>Échanges métier avec AMOA, SPOC, MOEX, partenaires</p>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: 0, border: "1px solid " + C.brd, borderRadius: 10, overflow: "hidden", minHeight: 420 }}>
-        {/* LISTE */}
-        <div style={{ borderRight: "1px solid " + C.brd, overflowY: "auto" }}>
-          {COORD_MSGS.map((m, i) => {
-            const roleColor = m.role === "AMOA" ? C.sec : m.role === "SPOC" ? C.pri : m.role === "MOEX" || m.role === "Client" ? C.info : C.g;
-            return (
-              <div key={i} onClick={() => setSelMsg(i)} style={{
-                padding: "10px 12px", borderBottom: "1px solid " + C.brd, cursor: "pointer",
-                background: i === selMsg ? C.moe + "06" : "transparent",
-                borderLeft: i === selMsg ? "3px solid " + C.moe : "3px solid transparent",
-              }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                    <div style={{ width: 20, height: 20, borderRadius: "50%", background: roleColor + "14", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, fontWeight: 700, color: roleColor }}>{m.from[0]}</div>
-                    <span style={{ fontSize: 10, fontWeight: 600, color: C.dk }}>{m.from}</span>
-                    <Badge v={m.role === "AMOA" ? "active" : m.role === "SPOC" ? "info" : "dark"} s="xs">{m.role}</Badge>
-                  </div>
-                  <span style={{ fontSize: 8, color: C.lG }}>{m.date.split(" ")[0]}</span>
-                </div>
-                <div style={{ fontSize: 10, fontWeight: 600, color: C.dkG, marginBottom: 1 }}>{m.sujet}</div>
-                <div style={{ display: "flex", gap: 3 }}>
-                  <Badge v={m.priorite === "Haute" ? "danger" : m.priorite === "Basse" ? "dark" : "default"} s="xs">{m.priorite}</Badge>
-                  <Badge v="dark" s="xs">{m.type}</Badge>
-                  <Badge v="dark" s="xs">{m.pj}</Badge>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* DETAIL */}
-        <div style={{ display: "flex", flexDirection: "column", background: C.bgL }}>
-          <div style={{ padding: "12px 16px", borderBottom: "1px solid " + C.brd, background: C.w }}>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: C.dk }}>{msg.sujet}</div>
-                <div style={{ fontSize: 10, color: C.g, marginTop: 2 }}>{msg.from} · {msg.role} · {msg.pj} · {msg.date}</div>
-              </div>
-              <div style={{ display: "flex", gap: 3 }}>
-                <Badge v={msg.priorite === "Haute" ? "danger" : "default"}>{msg.priorite}</Badge>
-                <Badge v="purple">{msg.type}</Badge>
-              </div>
-            </div>
-            {msg.piece !== "—" && (
-              <div style={{ marginTop: 6, padding: "4px 8px", borderRadius: 4, background: C.moe + "06", border: "1px solid " + C.moe + "15", display: "inline-flex", alignItems: "center", gap: 4 }}>
-                <FileText size={10} color={C.moe} />
-                <span style={{ fontSize: 9, fontWeight: 600, color: C.moe }}>Pièce liée: {msg.piece}</span>
-              </div>
-            )}
-          </div>
-          <div style={{ flex: 1, padding: 16, display: "flex", flexDirection: "column", justifyContent: "flex-start", gap: 8 }}>
-            <div style={{ alignSelf: "flex-start", background: C.w, padding: "10px 14px", borderRadius: "4px 12px 12px 12px", fontSize: 11, color: C.dk, border: "1px solid " + C.brd, maxWidth: "80%", lineHeight: 1.5 }}>
-              {msg.preview}
-            </div>
-            <div style={{ alignSelf: "flex-end", background: C.moe, padding: "10px 14px", borderRadius: "12px 4px 12px 12px", fontSize: 11, color: "#fff", maxWidth: "80%", lineHeight: 1.5 }}>
-              Bien reçu. Je m'en occupe et reviens vers vous avant la fin de journée.
-            </div>
-          </div>
-          <div style={{ padding: "10px 14px", borderTop: "1px solid " + C.brd, background: C.w, display: "flex", gap: 6 }}>
-            <input placeholder="Répondre..." style={{ flex: 1, padding: "6px 10px", borderRadius: 6, border: "1px solid " + C.brd, fontSize: 10, outline: "none" }} />
-            <Bt icon={Send}>Envoyer</Bt>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════
-   PAGE 9 — KPI & ANALYTICS
-   ═══════════════════════════════════════════════════ */
-
-function PageKPI() {
-  const metrics = [
-    { label: "Taux livrables dans les délais", value: "72%", color: C.moe, bar: 72 },
-    { label: "Taux validation 1er passage", value: "58%", color: C.warn, bar: 58 },
-    { label: "Commentaires moy. / document", value: "1.8", color: C.info, bar: 36 },
-    { label: "Délai moyen correction", value: "3.2j", color: C.moe, bar: 45 },
-    { label: "Arbitrages techniques ouverts", value: "5", color: C.err, bar: 50 },
-    { label: "Taux passage phase sans retour", value: "67%", color: C.ok, bar: 67 },
-  ];
-
-  const projCompar = [
-    { nom: "Villa Éden", stab: "Stable", prod: 62, qual: 75, delai: 68 },
-    { nom: "Résidence Kotto", stab: "En consolidation", prod: 28, qual: 80, delai: 90 },
-    { nom: "Agencement Akwa", stab: "Stable", prod: 85, qual: 92, delai: 88 },
-    { nom: "Immeuble Bastos", stab: "Sous tension", prod: 71, qual: 55, delai: 52 },
-  ];
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div>
-        <div style={{ fontSize: 10, color: C.moe, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 }}>Performance MOE</div>
-        <h2 style={{ fontSize: 20, fontWeight: 800, color: C.dk, margin: "2px 0 0" }}>KPI & Analytics</h2>
-        <p style={{ fontSize: 11, color: C.g, margin: "2px 0 0" }}>Métriques de production, qualité et coordination technique</p>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
-        {metrics.map((m, i) => (
-          <Cd key={i}>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-              <span style={{ fontSize: 10, color: C.g }}>{m.label}</span>
-              <span style={{ fontSize: 16, fontWeight: 800, color: m.color }}>{m.value}</span>
-            </div>
-            <Pr value={m.bar} h={5} color={m.color} />
-          </Cd>
-        ))}
-      </div>
-
-      <Cd>
-        <ST icon={BarChart3}>Comparaison multi-projets</ST>
-        <Tbl cols={[
-          { key: "nom", label: "Projet", render: r => <span style={{ fontWeight: 700 }}>{r.nom}</span> },
-          { key: "stab", label: "Stabilité", render: r => <SB s={r.stab} /> },
-          { key: "prod", label: "Production", render: r => <div style={{ display: "flex", alignItems: "center", gap: 4, minWidth: 70 }}><Pr value={r.prod} h={5} /><span style={{ fontSize: 9, fontWeight: 700 }}>{r.prod}%</span></div> },
-          { key: "qual", label: "Qualité doc.", render: r => <div style={{ display: "flex", alignItems: "center", gap: 4, minWidth: 70 }}><Pr value={r.qual} h={5} color={r.qual >= 70 ? C.ok : C.warn} /><span style={{ fontSize: 9, fontWeight: 700 }}>{r.qual}%</span></div> },
-          { key: "delai", label: "Respect délais", render: r => <div style={{ display: "flex", alignItems: "center", gap: 4, minWidth: 70 }}><Pr value={r.delai} h={5} color={r.delai >= 70 ? C.ok : r.delai >= 50 ? C.warn : C.err} /><span style={{ fontSize: 9, fontWeight: 700 }}>{r.delai}%</span></div> },
-        ]} data={projCompar} />
-      </Cd>
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-        <Cd>
-          <ST icon={Ruler}>Charge par discipline</ST>
-          {DISCIPLINES.map(d => {
-            const count = LIVRABLES.filter(l => l.disc === d.code).length;
-            return (
-              <div key={d.code} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 0", borderBottom: "1px solid " + C.brd }}>
-                <DiscBadge code={d.code} />
-                <div style={{ flex: 1 }}><Pr value={(count / LIVRABLES.length) * 100} h={4} color={d.color} /></div>
-                <span style={{ fontSize: 10, fontWeight: 700, color: d.color }}>{count}</span>
-              </div>
-            );
-          })}
-        </Cd>
-
-        <Cd>
-          <ST icon={Calendar}>Répartition par phase</ST>
-          {PHASES_CONC.map(ph => {
-            const count = LIVRABLES.filter(l => l.phase === ph).length;
-            return (
-              <div key={ph} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 0", borderBottom: "1px solid " + C.brd }}>
-                <Badge v="purple" s="xs">{ph}</Badge>
-                <div style={{ flex: 1 }}><Pr value={(count / LIVRABLES.length) * 100} h={4} /></div>
-                <span style={{ fontSize: 10, fontWeight: 700, color: C.moe }}>{count}</span>
-              </div>
-            );
-          })}
-        </Cd>
-      </div>
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════
-   PAGE 10 — IA KOMA MOE
-   ═══════════════════════════════════════════════════ */
-
-function PageIA() {
-  const iaAlerts = [
-    { type: "Alerte", icon: Clock, color: C.warn, text: "Plans RDC v2 en revue depuis 6 jours — commentaire structure non intégré (PRJ-001)" },
-    { type: "Blocage", icon: AlertTriangle, color: C.err, text: "Le passage APD → PRO du projet PRJ-001 reste bloqué par la note fluides manquante et le synoptique CVC rejeté" },
-    { type: "Conflit", icon: GitMerge, color: C.err, text: "Conflit potentiel entre détail façade et réservation structure au R+3 (PRJ-007) — non résolu, impacte DCE" },
-    { type: "Versioning", icon: Copy, color: C.warn, text: "3 versions actives simultanées sur Plans structure PRJ-007 — risque de confusion de diffusion" },
-    { type: "Transmission", icon: Send, color: C.ok, text: "Plans structure R+1→R+4 v3 validés — prêts pour transmission MOEX (PRJ-007)" },
-    { type: "Phase", icon: ArrowRight, color: C.info, text: "PRJ-005 proche de clôture PRO — 2 livrables restants, aucun bloquant détecté" },
-  ];
-
-  const iaModules = [
-    { t: "Synthèse technique du jour", d: "Résumé IA de l'état de production et des priorités", i: FileText },
-    { t: "Résumé auto commentaires", d: "Agrégation des observations AMOA par projet", i: MessageSquare },
-    { t: "Détection conflits documentaires", d: "Incohérences versions, doublons, obsolescence", i: AlertTriangle },
-    { t: "Aide rédaction note de réponse", d: "Génération de réponses aux commentaires AMOA", i: Pen },
-    { t: "Pièces manquantes passage phase", d: "Check-list auto pour conditions de sortie de phase", i: ClipboardList },
-    { t: "Préparation revue de projet", d: "Dossier synthétique pour comité technique", i: Eye },
-    { t: "Alerte dérive documentaire", d: "Détection retard production, surcharge discipline", i: TrendingDown },
-    { t: "Aide structuration DCE", d: "Plan type + check-list DCE par nature de projet", i: FolderOpen },
-    { t: "Suivi corrections", d: "Tracking des corrections demandées vs intégrées", i: RefreshCw },
-    { t: "Synthèse avant transmission AMOA", d: "Rapport auto avant envoi officiel", i: Send },
-  ];
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div>
-        <div style={{ fontSize: 10, color: C.moe, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 }}>Intelligence artificielle</div>
-        <h2 style={{ fontSize: 20, fontWeight: 800, color: C.dk, margin: "2px 0 0" }}>IA KOMA — MOE</h2>
-        <p style={{ fontSize: 11, color: C.g, margin: "2px 0 0" }}>Assistant de coordination technique et production documentaire</p>
-      </div>
-
-      {/* SYNTHÈSE IA */}
-      <Cd style={{ background: C.moe + "05", border: "1px solid " + C.moe + "18" }} accent={C.moe}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
-          <Brain size={16} color={C.moe} />
-          <span style={{ fontSize: 13, fontWeight: 700, color: C.dk }}>Synthèse IA du jour</span>
-          <Badge v="moe" s="xs">Mis à jour 17/04 08:30</Badge>
-        </div>
-        <div style={{ fontSize: 11, color: C.dkG, lineHeight: 1.7 }}>
-          <b>4 projets actifs, 47 livrables suivis.</b> La charge est concentrée sur l'architecture (7 livrables) et la structure (4 livrables). Le projet le plus critique est <b>PRJ-007 (Immeuble Bastos)</b> avec 4 arbitrages ouverts et 3 interfaces critiques — le passage PRO→DCE prévu le 05/05 est à risque si le conflit réservations R+3 n'est pas résolu avant le 22/04. Côté <b>PRJ-001</b>, le synoptique CVC rejeté et les corrections plans RDC retardent le passage APD→PRO. Recommandation : prioriser la réponse aux commentaires AMOA sur PRJ-001 et l'arbitrage structure/CVC sur PRJ-007 dans la journée.
-        </div>
-      </Cd>
-
-      {/* ALERTES IA */}
-      <Cd>
-        <ST icon={Zap}>Alertes & Détections IA</ST>
-        {iaAlerts.map((a, i) => (
-          <AlertRow key={i} icon={a.icon} text={a.text} color={a.color} tag={{ label: a.type, v: a.color === C.err ? "danger" : a.color === C.warn ? "warning" : a.color === C.ok ? "success" : "info" }} />
-        ))}
-      </Cd>
-
-      {/* MODULES IA */}
-      <Cd>
-        <ST icon={Brain}>Modules IA disponibles</ST>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 8 }}>
-          {iaModules.map((m, i) => (
-            <div key={i} style={{ padding: 10, borderRadius: 7, border: "1px solid " + C.brd, background: C.bgL, cursor: "pointer" }}>
-              <div style={{ width: 28, height: 28, borderRadius: 7, background: C.moe + "12", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 6 }}>
-                <m.i size={13} color={C.moe} />
-              </div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: C.dk }}>{m.t}</div>
-              <div style={{ fontSize: 9, color: C.g, marginTop: 2 }}>{m.d}</div>
-            </div>
-          ))}
-        </div>
-      </Cd>
-
-      {/* PROMPT IA */}
-      <Cd style={{ background: C.moe + "03" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Brain size={14} color={C.moe} />
-          <input placeholder="Posez une question à l'IA KOMA : ex. 'Quels livrables bloquent le passage PRO→DCE de Bastos ?'" style={{ flex: 1, padding: "8px 12px", borderRadius: 6, border: "1px solid " + C.moe + "30", fontSize: 11, outline: "none", background: C.w }} />
-          <Bt icon={Send}>Analyser</Bt>
-        </div>
-      </Cd>
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════
-   SIDEBAR & TOPBAR — MOE SPECIFIC
-   ═══════════════════════════════════════════════════ */
-
-function MOESidebar({ nav, onNav, collapsed }) {
-  return (
-    <div style={{ width: collapsed ? 56 : 230, minHeight: "100vh", background: "#1a1225", color: "#fff", display: "flex", flexDirection: "column", transition: "width 0.2s", overflow: "hidden", flexShrink: 0 }}>
-      <div style={{ padding: collapsed ? "16px 10px" : "16px 14px", display: "flex", alignItems: "center", gap: 8, borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-        <div style={{ width: 32, height: 32, borderRadius: "50%", background: "linear-gradient(135deg, " + C.moe + ", " + C.moeM + ")", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 800, flexShrink: 0 }}>K</div>
-        {!collapsed && (
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 700 }}>KOMA Expertise</div>
-            <div style={{ fontSize: 8, color: C.moeM, textTransform: "uppercase", letterSpacing: 1 }}>MOE · Conception</div>
-          </div>
-        )}
-      </div>
-      {!collapsed && (
-        <div style={{ margin: "8px 10px 4px", padding: "5px 8px", borderRadius: 5, background: C.moe + "18", display: "flex", alignItems: "center", gap: 5 }}>
-          <Ruler size={12} color={C.moeM} />
-          <span style={{ fontSize: 10, fontWeight: 700, color: C.moeM }}>Portail MOE</span>
-        </div>
-      )}
-      <div style={{ flex: 1, padding: "6px 5px", display: "flex", flexDirection: "column", gap: 1, overflowY: "auto" }}>
-        {MOE_NAV.map(it => {
-          const isAct = nav === it.k;
-          return (
-            <button key={it.k} onClick={() => onNav(it.k)} style={{
-              display: "flex", alignItems: "center", gap: 8,
-              padding: collapsed ? "8px" : "7px 9px", borderRadius: 6, border: "none",
-              cursor: "pointer", background: isAct ? C.moe + "20" : "transparent",
-              color: isAct ? C.moeM : "rgba(255,255,255,0.4)",
-              fontSize: 11, fontWeight: isAct ? 600 : 400, textAlign: "left", width: "100%",
-            }}>
-              <it.i size={14} style={{ flexShrink: 0 }} />
-              {!collapsed && <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{it.l}</span>}
-            </button>
-          );
-        })}
-      </div>
-      {!collapsed && (
-        <div style={{ padding: "10px 12px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <div style={{ width: 26, height: 26, borderRadius: "50%", background: C.moe + "30", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700, color: C.moeM }}>AN</div>
-            <div>
-              <div style={{ fontSize: 10, fontWeight: 600, color: "rgba(255,255,255,0.8)" }}>Arc. Njoya</div>
-              <div style={{ fontSize: 8, color: "rgba(255,255,255,0.3)" }}>Coordinateur MOE</div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function MOETopBar({ onToggle }) {
-  return (
-    <div style={{ height: 48, padding: "0 18px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid " + C.brd, background: C.w, flexShrink: 0 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <button onClick={onToggle} style={{ background: "none", border: "none", cursor: "pointer", color: C.g, display: "flex" }}><Menu size={16} /></button>
-        <div style={{ display: "flex", alignItems: "center", gap: 4, background: C.bgL, borderRadius: 6, padding: "4px 10px", border: "1px solid " + C.brd, width: 260 }}>
-          <Search size={12} color={C.lG} /><input placeholder="Rechercher livrable, projet, arbitrage..." style={{ border: "none", background: "transparent", outline: "none", fontSize: 11, color: C.dkG, width: "100%" }} />
-        </div>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <div style={{ padding: "3px 8px", borderRadius: 5, background: C.moeL, fontSize: 9, fontWeight: 700, color: C.moe }}>MOE · 4 projets</div>
-        <div style={{ position: "relative" }}>
-          <Bell size={15} color={C.g} style={{ cursor: "pointer" }} />
-          <div style={{ position: "absolute", top: -2, right: -2, width: 7, height: 7, borderRadius: "50%", background: C.err, border: "1.5px solid #fff" }} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ═══════════════════════════════════════════════════
-   ROOT COMPONENT
-   ═══════════════════════════════════════════════════ */
-
-export default function KomaMOEPortal() {
-  const [nav, setNav] = useState("cockpit");
-  const [collapsed, setCollapsed] = useState(false);
-
-  const page = () => {
-    switch (nav) {
-      case "cockpit": return <PageCockpit />;
-      case "projets": return <PageProjets />;
-      case "phases": return <PagePhases />;
-      case "livrables": return <PageLivrables />;
-      case "interfaces": return <PageInterfaces />;
-      case "visas": return <PageVisas />;
-      case "ged": return <PageGED />;
-      case "coord": return <PageCoord />;
-      case "kpi": return <PageKPI />;
-      case "ia": return <PageIA />;
-      default: return <PageCockpit />;
-    }
-  };
-
-  return (
-    <div style={{ display: "flex", height: "100vh", width: "100%", fontFamily: "'DM Sans','Segoe UI',system-ui,sans-serif", background: C.bgL, overflow: "hidden" }}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-        * { box-sizing: border-box; margin: 0; }
-        ::-webkit-scrollbar { width: 5px; }
-        ::-webkit-scrollbar-thumb { background: #c4b5fd; border-radius: 3px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        button:hover { opacity: 0.88; }
-        table tr:hover { background: #F5F3FF06; }
-      `}</style>
-      <MOESidebar nav={nav} onNav={setNav} collapsed={collapsed} />
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        <MOETopBar onToggle={() => setCollapsed(p => !p)} />
-        <div style={{ flex: 1, overflow: "auto", padding: 20 }}>
-          {page()}
-        </div>
-      </div>
-    </div>
-  );
-}
+/* ── DESIGN SYSTEM (all React.createElement) ── */
+var sMap={"default":{b:C.moeL,c:"#5B21B6"},success:{b:"#D1FAE5",c:"#065F46"},warning:{b:"#FEF3C7",c:"#92400E"},danger:{b:"#FEE2E2",c:"#991B1B"},info:{b:"#DBEAFE",c:"#1E40AF"},purple:{b:"#EDE9FE",c:"#5B21B6"},dark:{b:"#F3F4F6",c:"#1F2937"},critical:{b:"#FEE2E2",c:"#DC2626"}};
+function B(p){var st=sMap[p.v]||sMap["default"];return React.createElement("span",{style:{display:"inline-flex",alignItems:"center",gap:3,padding:p.xs?"1px 5px":"2px 9px",borderRadius:20,fontSize:p.xs?9:10,fontWeight:600,background:st.b,color:st.c,whiteSpace:"nowrap"}},p.children);}
+var sbMap={"Validé":"success","En revue":"info","En cours":"purple","Rejeté":"danger","À corriger":"danger","À lire":"warning","Ouvert":"warning","Résolu":"success","Critique":"critical","Majeur":"danger","Modéré":"warning","Mineur":"dark","Faible":"success","Élevé":"danger","Bloquant":"critical","Stable":"success","À surveiller":"warning","Soumis":"info","Correction demandée":"danger","À produire":"dark","En attente":"warning"};
+function SB(p){return React.createElement(B,{v:sbMap[p.s]||"default",xs:p.xs},p.s);}
+function K(p){var Ic=p.icon;var cl=p.color||C.moe;return React.createElement("div",{onClick:p.onClick||null,style:{background:C.w,borderRadius:10,padding:"12px 14px",border:"1px solid "+C.brd,flex:1,minWidth:120,cursor:p.onClick?"pointer":"default"}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center"}},React.createElement("div",{style:{width:28,height:28,borderRadius:7,background:cl+"15",display:"flex",alignItems:"center",justifyContent:"center"}},React.createElement(Ic,{size:13,color:cl})),p.trend!==undefined?React.createElement("span",{style:{fontSize:10,fontWeight:600,color:p.trend>=0?C.ok:C.err,display:"flex",alignItems:"center",gap:1}},p.trend>=0?React.createElement(TrendingUp,{size:10}):React.createElement(TrendingDown,{size:10}),Math.abs(p.trend)+"%"):null),React.createElement("div",{style:{fontSize:18,fontWeight:800,color:C.dk,marginTop:6}},p.value),React.createElement("div",{style:{fontSize:10,color:C.g,marginTop:1}},p.label),p.onClick?React.createElement("div",{style:{fontSize:8,color:C.moeM,marginTop:2}},"Voir détails"):null);}
+function Pr(p){var v=p.value;var h=p.h||5;var cl=p.color||(v>=80?C.ok:v>=40?C.moe:C.warn);return React.createElement("div",{style:{width:"100%",background:"#F3F4F6",borderRadius:h,height:h,overflow:"hidden"}},React.createElement("div",{style:{width:Math.min(100,v)+"%",height:"100%",borderRadius:h,background:cl}}));}
+function Cd(p){return React.createElement("div",{onClick:p.onClick||null,style:Object.assign({},{background:C.w,borderRadius:10,padding:16,border:"1px solid "+C.brd,borderTop:p.accent?"3px solid "+p.accent:undefined,cursor:p.onClick?"pointer":"default"},p.style||{})},p.children);}
+function Bt(p){var Ic=p.icon;return React.createElement("button",{onClick:p.onClick||null,style:{display:"inline-flex",alignItems:"center",gap:4,borderRadius:6,fontWeight:600,cursor:"pointer",fontSize:11,padding:"5px 11px",background:C.moe,color:"#fff",border:"none"}},Ic?React.createElement(Ic,{size:12}):null,p.children);}
+function TT(p){var Ic=p.icon;return React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:10}},Ic?React.createElement(Ic,{size:14,color:C.moe}):null,React.createElement("h3",{style:{fontSize:13,fontWeight:700,color:C.dk,margin:0}},p.children));}
+function Tbl(p){var cols=p.cols;var data=p.data;var orc=p.onRowClick;return React.createElement("div",{style:{overflowX:"auto",borderRadius:8,border:"1px solid "+C.brd}},React.createElement("table",{style:{width:"100%",borderCollapse:"collapse",fontSize:p.compact?10:11}},React.createElement("thead",null,React.createElement("tr",{style:{background:C.bgL}},cols.map(function(c,i){return React.createElement("th",{key:i,style:{padding:"6px 8px",textAlign:"left",fontWeight:600,color:C.g,fontSize:9,textTransform:"uppercase",borderBottom:"1px solid "+C.brd}},c.label);}))),React.createElement("tbody",null,data.map(function(r,ri){return React.createElement("tr",{key:ri,onClick:orc?function(){orc(r);}:null,style:{borderBottom:ri<data.length-1?"1px solid "+C.brd:"none",cursor:orc?"pointer":"default"}},cols.map(function(c,ci){return React.createElement("td",{key:ci,style:{padding:"6px 8px",color:C.dkG}},c.render?c.render(r):r[c.key]);}));}))));}
+function DB(p){var d=gd(p.code);return React.createElement("span",{style:{display:"inline-flex",padding:"1px 7px",borderRadius:4,fontSize:9,fontWeight:600,background:d.cl+"15",color:d.cl,border:"1px solid "+d.cl+"25"}},d.s);}
+function PC(p){var ph=p.phase;var idx=PH.indexOf(ph);return React.createElement("div",{style:{display:"inline-flex",gap:2}},PH.map(function(x,i){return React.createElement("div",{key:x,style:{padding:"2px 6px",borderRadius:3,fontSize:8,fontWeight:700,background:x===ph?C.moe:i<idx?C.ok+"15":C.bgL,color:x===ph?"#fff":i<idx?C.ok:C.lG,border:"1px solid "+(x===ph?C.moe:C.brd)}},x);}));}
+function MS2(p){var cl=p.color||C.moe;return React.createElement("div",{style:{padding:"4px 8px",borderRadius:4,background:cl+"08",textAlign:"center",minWidth:50}},React.createElement("div",{style:{fontSize:14,fontWeight:800,color:cl}},p.value),React.createElement("div",{style:{fontSize:8,color:C.g,marginTop:1}},p.label));}
+function AR(p){var Ic=p.icon;var cl=p.color;return React.createElement("div",{onClick:p.onClick||null,style:{display:"flex",alignItems:"center",gap:8,padding:"7px 10px",borderRadius:6,background:cl+"06",marginBottom:4,borderLeft:"3px solid "+cl,cursor:p.onClick?"pointer":"default"}},React.createElement(Ic,{size:12,color:cl}),React.createElement("span",{style:{flex:1,fontSize:11,color:C.dkG}},p.text),p.pj?React.createElement(B,{v:"dark",xs:true},p.pj):null,p.tag?React.createElement(B,{v:p.tag.v,xs:true},p.tag.l):null,p.onClick?React.createElement(ChevronRight,{size:12,color:C.lG}):null);}
+function Dw(p){if(!p.open)return null;return React.createElement("div",{style:{position:"fixed",inset:0,zIndex:998}},React.createElement("div",{onClick:p.onClose,style:{position:"absolute",inset:0,background:"rgba(0,0,0,0.25)"}}),React.createElement("div",{style:{position:"absolute",top:0,right:0,width:460,height:"100vh",background:C.w,zIndex:999,boxShadow:"-4px 0 20px rgba(0,0,0,0.1)",display:"flex",flexDirection:"column"}},React.createElement("div",{style:{padding:"14px 18px",borderBottom:"1px solid "+C.brd,display:"flex",justifyContent:"space-between",alignItems:"flex-start"}},React.createElement("div",null,React.createElement("div",{style:{fontSize:14,fontWeight:800,color:C.dk}},p.title),p.sub?React.createElement("div",{style:{fontSize:10,color:C.g,marginTop:2}},p.sub):null),React.createElement("button",{onClick:p.onClose,style:{background:"none",border:"none",cursor:"pointer",color:C.g}},React.createElement(X,{size:16}))),React.createElement("div",{style:{flex:1,overflow:"auto",padding:18}},p.children)));}
+
+/* ── NAV ── */
+var NV=[{k:"cockpit",l:"Cockpit MOE",i:LayoutGrid},{k:"projets",l:"Mes Projets",i:Layers},{k:"phases",l:"Phases & Planning",i:Calendar},{k:"livrables",l:"Livrables",i:FileText},{k:"interfaces",l:"Arbitrages",i:GitMerge},{k:"visas",l:"Visas",i:Eye},{k:"docs",l:"Documents",i:FolderOpen},{k:"msg",l:"Messagerie",i:MessageSquare},{k:"kpi",l:"KPI",i:BarChart3},{k:"ia",l:"IA KOMA",i:Brain}];
+
+/* ══════ PAGES ══════ */
+
+function P1(p){var od=p.od;var ep=LV.filter(function(l){return l.s==="En cours"||l.s==="À produire";}).length;var er=LV.filter(function(l){return l.s==="En revue"||l.s==="Soumis";}).length;var vl=LV.filter(function(l){return l.s==="Validé";}).length;var rj=LV.filter(function(l){return l.s==="Rejeté"||l.s==="Correction demandée";}).length;var ao=AB.filter(function(a){return a.s==="Ouvert";}).length;var va=VI.filter(function(v){return v.s==="À corriger"||v.s==="À lire";}).length;
+return(<div style={{display:"flex",flexDirection:"column",gap:14}}><div><div style={{fontSize:10,color:C.moe,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>Cockpit MOE</div><h2 style={{fontSize:20,fontWeight:800,color:C.dk,margin:"2px 0"}}>Tour de contrôle — Conception</h2><p style={{fontSize:11,color:C.g,margin:0}}>17 Avril 2026 · 4 projets actifs</p></div><div style={{display:"flex",gap:8,flexWrap:"wrap"}}><K icon={Layers} label="Projets" value="4"/><K icon={FileText} label="En production" value={String(ep)} color={C.moe} onClick={function(){od("kpi-prod",null);}}/><K icon={Eye} label="En revue" value={String(er)} color={C.info}/><K icon={CheckCircle2} label="Validés" value={String(vl)} color={C.ok} trend={15}/><K icon={X} label="Rejetés" value={String(rj)} color={C.err} onClick={function(){od("kpi-rej",null);}}/><K icon={Scale} label="Arbitrages" value={String(ao)} color={C.warn} onClick={function(){od("kpi-arb",null);}}/><K icon={Clock} label="Visas att." value={String(va)} color={C.warn} onClick={function(){od("kpi-vis",null);}}/></div><Cd accent={C.moe} style={{background:C.moe+"04"}}><TT icon={Brain}>Synthèse MOE du jour</TT><div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:10}}><div style={{padding:8,borderRadius:6,background:C.err+"06"}}><div style={{fontSize:9,fontWeight:700,color:C.err}}>SOUS TENSION</div><div style={{fontSize:11,fontWeight:700,color:C.dk}}>PRJ-007 Bastos</div><div style={{fontSize:10,color:C.dkG}}>4 arb · 3 int · +7j</div></div><div style={{padding:8,borderRadius:6,background:C.warn+"06"}}><div style={{fontSize:9,fontWeight:700,color:C.warn}}>À SURVEILLER</div><div style={{fontSize:11,fontWeight:700,color:C.dk}}>PRJ-001 Villa Éden</div><div style={{fontSize:10,color:C.dkG}}>CVC rejeté · +3j</div></div><div style={{padding:8,borderRadius:6,background:C.ok+"06"}}><div style={{fontSize:9,fontWeight:700,color:C.ok}}>STABLES</div><div style={{fontSize:11,fontWeight:700,color:C.dk}}>PRJ-005 + PRJ-002</div><div style={{fontSize:10,color:C.dkG}}>Production fluide</div></div></div></Cd><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}><Cd accent={C.err}><TT icon={Flag}>Priorités du jour</TT><AR icon={AlertTriangle} text="CVC rejeté — reprendre débit" color={C.err} pj="PRJ-001" tag={{l:"Bloquant",v:"critical"}} onClick={function(){od("liv",LV[4]);}}/><AR icon={GitMerge} text="Conflit réservations R+3" color={C.err} pj="PRJ-007" tag={{l:"Critique",v:"critical"}} onClick={function(){od("arb",AB[0]);}}/><AR icon={Pen} text="Plans RDC v2 — côtes SDB2" color={C.warn} pj="PRJ-001" tag={{l:"Correction",v:"warning"}} onClick={function(){od("liv",LV[1]);}}/><AR icon={Send} text="Plans structure — transmettre MOEX" color={C.ok} pj="PRJ-007" tag={{l:"Transmis",v:"success"}} onClick={function(){od("liv",LV[6]);}}/><AR icon={Scale} text="Choix fondations — attente client" color={C.warn} pj="PRJ-007" tag={{l:"Arbitrage",v:"warning"}} onClick={function(){od("arb",AB[1]);}}/></Cd><Cd accent={C.info}><TT icon={BarChart3}>Charge production</TT>{PJ.map(function(pr){return(<div key={pr.id} onClick={function(){od("projet",pr);}} style={{display:"flex",alignItems:"center",gap:8,padding:"5px 0",borderBottom:"1px solid "+C.brd,cursor:"pointer"}}><span style={{fontSize:10,fontWeight:600,color:C.dk,minWidth:100}}>{pr.nom}</span><div style={{flex:1}}><Pr value={(pr.lp/pr.la)*100} h={6}/></div><span style={{fontSize:10,fontWeight:700,color:C.moe}}>{pr.lp}/{pr.la}</span>{pr.ret>0?React.createElement(B,{v:"danger",xs:true},"+"+pr.ret+"j"):null}</div>);})}</Cd></div><Cd><TT icon={Layers}>Portefeuille</TT><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(250px,1fr))",gap:10}}>{PJ.map(function(pr){return(<div key={pr.id} onClick={function(){od("projet",pr);}} style={{border:"1px solid "+(pr.st==="Critique"?C.err+"40":C.brd),borderRadius:8,padding:12,cursor:"pointer"}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}><div><span style={{fontFamily:"monospace",fontSize:9,color:C.moe}}>{pr.id}</span><div style={{fontSize:13,fontWeight:700,color:C.dk}}>{pr.nom}</div><div style={{fontSize:10,color:C.g}}>{pr.loc}</div></div><div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:3}}><SB s={pr.st}/>{pr.ret>0?React.createElement(B,{v:"danger",xs:true},"+"+pr.ret+"j"):null}</div></div><PC phase={pr.phase}/><div style={{display:"flex",justifyContent:"space-between",marginTop:6,marginBottom:3}}><span style={{fontSize:10,color:C.g}}>Études</span><span style={{fontSize:10,fontWeight:700,color:C.moe}}>{pr.av}%</span></div><Pr value={pr.av} h={5}/><div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:4,marginTop:8}}><MS2 label="Livr." value={pr.lp+"/"+pr.la} color={C.moe}/><MS2 label="Val." value={String(pr.va)} color={pr.va>2?C.warn:C.ok}/><MS2 label="Arb." value={String(pr.ao)} color={pr.ao>2?C.err:C.ok}/><MS2 label="Int." value={String(pr.ic)} color={pr.ic>0?C.err:C.ok}/></div></div>);})}</div></Cd></div>);}
+
+function P2(p){var od=p.od;var fs=useState("Tous");var f=fs[0];var sf=fs[1];var fl=["Tous","APS","APD","PRO","Élevé","Critique"];var dt=f==="Tous"?PJ:f==="Élevé"?PJ.filter(function(x){return x.risk==="Élevé";}):f==="Critique"?PJ.filter(function(x){return x.st==="Critique";}):PJ.filter(function(x){return x.phase===f;});
+return(<div style={{display:"flex",flexDirection:"column",gap:14}}><div><div style={{fontSize:10,color:C.moe,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>Portefeuille</div><h2 style={{fontSize:20,fontWeight:800,color:C.dk,margin:"2px 0"}}>Mes Projets</h2></div><div style={{display:"flex",gap:4}}>{fl.map(function(x){return React.createElement("button",{key:x,onClick:function(){sf(x);},style:{padding:"4px 10px",borderRadius:5,fontSize:10,fontWeight:600,cursor:"pointer",background:f===x?C.moe:C.bgL,color:f===x?"#fff":C.g,border:f===x?"none":"1px solid "+C.brd}},x);})}</div><Tbl onRowClick={function(r){od("projet",r);}} cols={[{key:"id",label:"Réf.",render:function(r){return React.createElement("span",{style:{fontFamily:"monospace",fontSize:9,color:C.moe,fontWeight:600}},r.id);}},{key:"nom",label:"Projet",render:function(r){return React.createElement("div",null,React.createElement("div",{style:{fontWeight:700}},r.nom),React.createElement("div",{style:{fontSize:9,color:C.g}},r.loc));}},{key:"phase",label:"Phase",render:function(r){return React.createElement(B,{v:"purple"},r.phase);}},{key:"dd",label:"Disc.",render:function(r){return React.createElement(DB,{code:r.dd});}},{key:"av",label:"Prod.",render:function(r){return React.createElement("div",{style:{display:"flex",alignItems:"center",gap:5,minWidth:80}},React.createElement(Pr,{value:r.av,h:5}),React.createElement("span",{style:{fontSize:9,fontWeight:700}},r.av+"%"));}},{key:"ret",label:"Retard",render:function(r){return r.ret>0?React.createElement(B,{v:"danger",xs:true},"+"+r.ret+"j"):React.createElement("span",{style:{color:C.ok,fontSize:10}},"OK");}},{key:"st",label:"Stab.",render:function(r){return React.createElement(SB,{s:r.st});}},{key:"jal",label:"Jalon",render:function(r){return React.createElement("div",null,React.createElement("div",{style:{fontSize:10,fontWeight:600}},r.jal),React.createElement("div",{style:{fontSize:9,color:C.g}},r.dj));}}]} data={dt}/></div>);}
+
+function P3(p){var phD=[{ph:"APS",pr:[{id:"PRJ-002",n:"Résidence Kotto",av:28,at:6,rc:2,vl:0,bq:0,rt:0,cs:"—"}]},{ph:"APD",pr:[{id:"PRJ-001",n:"Villa Éden",av:62,at:8,rc:5,vl:3,bq:1,rt:3,cs:"CVC rejeté"}]},{ph:"PRO",pr:[{id:"PRJ-005",n:"Agencement Akwa",av:85,at:5,rc:4,vl:3,bq:0,rt:0,cs:"—"},{id:"PRJ-007",n:"Immeuble Bastos",av:71,at:12,rc:8,vl:3,bq:2,rt:7,cs:"Conflit réservations"}]},{ph:"DCE",pr:[]},{ph:"ACT",pr:[]}];
+return(<div style={{display:"flex",flexDirection:"column",gap:14}}><div><div style={{fontSize:10,color:C.moe,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>Planning</div><h2 style={{fontSize:20,fontWeight:800,color:C.dk,margin:"2px 0"}}>Phases & Planning</h2></div>{phD.map(function(pd){return React.createElement(Cd,{key:pd.ph,accent:pd.pr.length>0?C.moe:undefined,style:{opacity:pd.pr.length===0?0.4:1}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:8}},React.createElement("div",{style:{width:40,height:40,borderRadius:8,background:C.moe+"12",display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:800,color:C.moe}},pd.ph),React.createElement("div",null,React.createElement("div",{style:{fontSize:14,fontWeight:700,color:C.dk}},pd.ph),React.createElement("div",{style:{fontSize:10,color:C.g}},pd.pr.length+" projet(s)"))),pd.pr.map(function(pj){return React.createElement("div",{key:pj.id,style:{padding:10,borderRadius:7,border:"1px solid "+(pj.rt>0?C.err+"30":C.brd),background:pj.rt>0?C.err+"02":C.bgL,marginBottom:6}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:6}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6}},React.createElement("span",{style:{fontFamily:"monospace",fontSize:9,color:C.moe}},pj.id),React.createElement("span",{style:{fontSize:13,fontWeight:700,color:C.dk}},pj.n)),pj.rt>0?React.createElement(B,{v:"danger"},"Retard +"+pj.rt+"j"):React.createElement(B,{v:"success"},"OK")),React.createElement(Pr,{value:pj.av,h:6,color:pj.rt>0?C.err:undefined}),React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:4,marginTop:8}},React.createElement(MS2,{label:"Att.",value:String(pj.at),color:C.g}),React.createElement(MS2,{label:"Reçus",value:String(pj.rc),color:C.info}),React.createElement(MS2,{label:"Val.",value:String(pj.vl),color:C.ok}),React.createElement(MS2,{label:"Bloq.",value:String(pj.bq),color:pj.bq>0?C.err:C.ok}),React.createElement(MS2,{label:"Rest.",value:String(pj.at-pj.rc),color:C.warn})),pj.rt>0?React.createElement("div",{style:{marginTop:6,padding:"4px 8px",borderRadius:4,background:C.err+"06",fontSize:10,color:C.err,fontWeight:600}},"Cause: "+pj.cs):null);}),pd.pr.length===0?React.createElement("div",{style:{fontSize:10,color:C.lG,fontStyle:"italic"}},"Aucun projet"):null);})}</div>);}
+
+function P4(p){var od=p.od;var gs=useState("phase");var gb=gs[0];var sgb=gs[1];var fs=useState("Tous");var fv=fs[0];var sfv=fs[1];var sts=["Tous","À produire","En cours","Soumis","En revue","Correction demandée","Validé","Rejeté"];var base=fv==="Tous"?LV:LV.filter(function(l){return l.s===fv;});var grp=useMemo(function(){var g={};base.forEach(function(l){var k=gb==="phase"?l.ph:gb==="discipline"?l.d:l.pj;if(!g[k])g[k]=[];g[k].push(l);});return Object.entries(g);},[gb,fv]);
+return(<div style={{display:"flex",flexDirection:"column",gap:14}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end"}}><div><div style={{fontSize:10,color:C.moe,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>Production</div><h2 style={{fontSize:20,fontWeight:800,color:C.dk,margin:"2px 0"}}>Livrables</h2></div><div style={{display:"flex",gap:4}}>{["phase","discipline","projet"].map(function(g){return React.createElement("button",{key:g,onClick:function(){sgb(g);},style:{padding:"4px 10px",borderRadius:5,fontSize:10,fontWeight:600,cursor:"pointer",background:gb===g?C.moe:C.bgL,color:gb===g?"#fff":C.g,border:gb===g?"none":"1px solid "+C.brd}},"Par "+g);})}</div></div><div style={{display:"flex",gap:3,flexWrap:"wrap"}}>{sts.map(function(s){var cn=s==="Tous"?LV.length:LV.filter(function(l){return l.s===s;}).length;return React.createElement("button",{key:s,onClick:function(){sfv(s);},style:{padding:"3px 8px",borderRadius:4,fontSize:9,fontWeight:600,cursor:"pointer",background:fv===s?C.moe:C.bgL,color:fv===s?"#fff":C.g,border:fv===s?"none":"1px solid "+C.brd}},s+" ("+cn+")");})}</div>{grp.map(function(e){var ky=e[0];var it=e[1];var lb=ky;if(gb==="projet"){var fd=PJ.filter(function(x){return x.id===ky;});if(fd.length>0)lb=fd[0].nom;}return React.createElement(Cd,{key:ky},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6,marginBottom:8}},gb==="discipline"?React.createElement(DB,{code:ky}):React.createElement(B,{v:"purple"},lb),React.createElement("span",{style:{fontSize:10,color:C.g}},it.length+" livrable(s)")),React.createElement(Tbl,{compact:true,onRowClick:function(l){od("liv",l);},cols:[{key:"id",label:"Réf.",render:function(r){return React.createElement("span",{style:{fontFamily:"monospace",fontSize:8,color:C.moe}},r.id);}},{key:"n",label:"Livrable",render:function(r){return React.createElement("span",{style:{fontWeight:600,fontSize:10}},r.n);}},{key:"pj",label:"Projet",render:function(r){return React.createElement(B,{v:"dark",xs:true},r.pj);}},{key:"d",label:"Disc.",render:function(r){return React.createElement(DB,{code:r.d});}},{key:"v",label:"Ver.",render:function(r){return React.createElement("span",{style:{fontFamily:"monospace",fontWeight:700,color:C.moe}},r.v);}},{key:"cp",label:"Compl.",render:function(r){return React.createElement("div",{style:{display:"flex",alignItems:"center",gap:3,minWidth:50}},React.createElement(Pr,{value:r.cp,h:4}),React.createElement("span",{style:{fontSize:8,fontWeight:700}},r.cp+"%"));}},{key:"s",label:"Statut",render:function(r){return React.createElement(SB,{s:r.s});}}],data:it}));})}</div>);}
+
+function P5(p){var od=p.od;return(<div style={{display:"flex",flexDirection:"column",gap:14}}><div><div style={{fontSize:10,color:C.moe,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>Coordination</div><h2 style={{fontSize:20,fontWeight:800,color:C.dk,margin:"2px 0"}}>Interfaces & Arbitrages</h2></div><div style={{display:"flex",gap:8}}><K icon={Scale} label="Ouverts" value={String(AB.filter(function(a){return a.s==="Ouvert";}).length)} color={C.warn}/><K icon={AlertTriangle} label="Critiques" value={String(AB.filter(function(a){return a.cr==="Critique";}).length)} color={C.err}/><K icon={CheckCircle2} label="Résolus" value={String(AB.filter(function(a){return a.s==="Résolu";}).length)} color={C.ok}/></div>{AB.map(function(a){return React.createElement(Cd,{key:a.id,onClick:function(){od("arb",a);},accent:a.cr==="Critique"?C.err:a.cr==="Majeur"?C.warn:undefined,style:{cursor:"pointer",opacity:a.s==="Résolu"?0.6:1}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:6}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:6}},React.createElement("span",{style:{fontFamily:"monospace",fontSize:9,color:C.moe,fontWeight:600}},a.id),React.createElement(B,{v:"dark",xs:true},a.pj),React.createElement(SB,{s:a.cr}),React.createElement(SB,{s:a.s})),React.createElement("span",{style:{fontSize:9,color:C.g}},"Éch: "+a.ech)),React.createElement("div",{style:{fontSize:13,fontWeight:700,color:C.dk,marginBottom:4}},a.su),React.createElement("div",{style:{display:"flex",gap:4,marginBottom:6}},a.lots.map(function(l){return React.createElement(B,{key:l,v:"dark",xs:true},l);})),React.createElement("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:6}},React.createElement("div",{style:{padding:6,borderRadius:4,background:C.bgL,fontSize:9}},React.createElement("div",{style:{fontWeight:600,color:C.g}},"Coût"),React.createElement("div",{style:{fontWeight:700}},a.ic)),React.createElement("div",{style:{padding:6,borderRadius:4,background:C.bgL,fontSize:9}},React.createElement("div",{style:{fontWeight:600,color:C.g}},"Délai"),React.createElement("div",{style:{fontWeight:700}},a.id2)),React.createElement("div",{style:{padding:6,borderRadius:4,background:C.bgL,fontSize:9}},React.createElement("div",{style:{fontWeight:600,color:C.g}},"Qualité"),React.createElement("div",{style:{fontWeight:700}},a.iq))),React.createElement("div",{style:{marginTop:6,padding:6,borderRadius:4,background:C.moe+"06",fontSize:10}},React.createElement("span",{style:{fontWeight:700,color:C.moe}},"Reco: "),a.rec));})}</div>);}
+
+function P6(p){var od=p.od;var fs=useState("Tous");var f=fs[0];var sf=fs[1];var dt=f==="Tous"?VI:VI.filter(function(v){return v.s===f;});
+return(<div style={{display:"flex",flexDirection:"column",gap:14}}><div><div style={{fontSize:10,color:C.moe,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>Relecture</div><h2 style={{fontSize:20,fontWeight:800,color:C.dk,margin:"2px 0"}}>Visas & Commentaires</h2></div><div style={{display:"flex",gap:3}}>{["Tous","À corriger","À lire","Validé"].map(function(x){var cn=x==="Tous"?VI.length:VI.filter(function(v){return v.s===x;}).length;return React.createElement("button",{key:x,onClick:function(){sf(x);},style:{padding:"4px 10px",borderRadius:5,fontSize:10,fontWeight:600,cursor:"pointer",background:f===x?C.moe:C.bgL,color:f===x?"#fff":C.g,border:f===x?"none":"1px solid "+C.brd}},x+" ("+cn+")");})}</div>{dt.map(function(v){return React.createElement(Cd,{key:v.id,onClick:function(){od("vis",v);},accent:v.s==="À corriger"?C.err:v.s==="À lire"?C.warn:C.ok,style:{cursor:"pointer",opacity:v.s==="Validé"?0.6:1}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:4}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:5}},React.createElement("span",{style:{fontFamily:"monospace",fontSize:9,color:C.moe}},v.id),React.createElement(B,{v:"dark",xs:true},v.pj),React.createElement(B,{v:"purple",xs:true},v.ph),React.createElement(SB,{s:v.s}),v.cr!=="none"?React.createElement(SB,{s:v.cr,xs:true}):null),React.createElement("div",{style:{display:"flex",alignItems:"center",gap:4}},v.an>0?React.createElement(B,{v:v.an>5?"danger":"warning",xs:true},v.an+"j"):null,React.createElement("span",{style:{fontSize:9,color:C.g}},v.dt))),React.createElement("div",{style:{fontSize:12,fontWeight:700,color:C.dk}},v.doc," ",React.createElement("span",{style:{fontFamily:"monospace",fontSize:10,color:C.moe}},v.vr)),React.createElement("div",{style:{padding:8,borderRadius:5,background:C.bgL,border:"1px solid "+C.brd,fontSize:10,color:C.dkG,marginTop:6}},v.cm),v.ac!=="none"?React.createElement("div",{style:{display:"flex",alignItems:"center",gap:5,marginTop:6}},React.createElement(ArrowRight,{size:10,color:C.moe}),React.createElement("span",{style:{fontSize:10,fontWeight:600,color:C.moe}},v.ac)):null);})}</div>);}
+
+function P7(p){var od=p.od;return(<div style={{display:"flex",flexDirection:"column",gap:14}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end"}}><div><div style={{fontSize:10,color:C.moe,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>Centre documentaire</div><h2 style={{fontSize:20,fontWeight:800,color:C.dk,margin:"2px 0"}}>Documents</h2></div><Bt icon={Upload}>Téléverser</Bt></div><Tbl onRowClick={function(d){od("liv",d);}} cols={[{key:"id",label:"Réf.",render:function(r){return React.createElement("span",{style:{fontFamily:"monospace",fontSize:8,color:C.moe}},r.id);}},{key:"n",label:"Document",render:function(r){return React.createElement("span",{style:{fontWeight:600,fontSize:10}},r.n);}},{key:"pj",label:"Projet",render:function(r){return React.createElement(B,{v:"dark",xs:true},r.pj);}},{key:"ph",label:"Phase",render:function(r){return React.createElement(B,{v:"purple",xs:true},r.ph);}},{key:"d",label:"Disc.",render:function(r){return React.createElement(DB,{code:r.d});}},{key:"v",label:"Ver.",render:function(r){return React.createElement("span",{style:{fontFamily:"monospace",fontWeight:700,color:C.moe}},r.v);}},{key:"au",label:"Auteur"},{key:"s",label:"Statut",render:function(r){return React.createElement(SB,{s:r.s});}}]} data={LV}/></div>);}
+
+function P8(){var ss=useState(0);var si=ss[0];var ssi=ss[1];var ts=useState("conv");var tb=ts[0];var stb=ts[1];var m=MS[si];
+return(<div style={{display:"flex",flexDirection:"column",gap:14}}><div><div style={{fontSize:10,color:C.moe,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>Communication</div><h2 style={{fontSize:20,fontWeight:800,color:C.dk,margin:"2px 0"}}>Messagerie</h2></div><div style={{display:"flex",gap:4}}>{[["conv","Conversations"],["fil","Fil d actualité"]].map(function(t){return React.createElement("button",{key:t[0],onClick:function(){stb(t[0]);},style:{padding:"4px 12px",borderRadius:5,fontSize:10,fontWeight:600,cursor:"pointer",background:tb===t[0]?C.moe:C.bgL,color:tb===t[0]?"#fff":C.g,border:tb===t[0]?"none":"1px solid "+C.brd}},t[1]);})}</div>{tb==="fil"?React.createElement(Cd,null,React.createElement(TT,{icon:Activity},"Fil d actualité"),FD.map(function(f,i){return React.createElement("div",{key:i,style:{display:"flex",alignItems:"flex-start",gap:8,padding:"8px 0",borderBottom:i<FD.length-1?"1px solid "+C.brd:"none"}},React.createElement("div",{style:{width:10,height:10,borderRadius:"50%",background:f.cl,flexShrink:0,marginTop:4}}),React.createElement("div",{style:{flex:1}},React.createElement("div",{style:{fontSize:11,color:C.dk}},f.tx),React.createElement("div",{style:{fontSize:9,color:C.g,marginTop:2}},f.ac+" · "+f.dt)),React.createElement(B,{v:"dark",xs:true},f.pj));})):React.createElement("div",{style:{display:"grid",gridTemplateColumns:"280px 1fr",gap:0,border:"1px solid "+C.brd,borderRadius:10,overflow:"hidden",minHeight:400}},React.createElement("div",{style:{borderRight:"1px solid "+C.brd,overflowY:"auto"}},MS.map(function(x,i){return React.createElement("div",{key:i,onClick:function(){ssi(i);},style:{padding:"10px 12px",borderBottom:"1px solid "+C.brd,cursor:"pointer",background:i===si?C.moe+"06":"transparent",borderLeft:i===si?"3px solid "+C.moe:"3px solid transparent"}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:3}},React.createElement("span",{style:{fontSize:10,fontWeight:600,color:C.dk}},x.from),React.createElement("span",{style:{fontSize:8,color:C.lG}},x.dt.split(" ")[0])),React.createElement("div",{style:{fontSize:10,fontWeight:600,color:C.dkG,marginBottom:2}},x.su),React.createElement("div",{style:{display:"flex",gap:3}},React.createElement(B,{v:x.pr==="Haute"?"danger":"dark",xs:true},x.pr),React.createElement(B,{v:"dark",xs:true},x.type),React.createElement(B,{v:"dark",xs:true},x.pj)));})),React.createElement("div",{style:{display:"flex",flexDirection:"column",background:C.bgL}},React.createElement("div",{style:{padding:"12px 16px",borderBottom:"1px solid "+C.brd,background:C.w}},React.createElement("div",{style:{fontSize:13,fontWeight:700,color:C.dk}},m.su),React.createElement("div",{style:{fontSize:10,color:C.g,marginTop:2}},m.from+" · "+m.role+" · "+m.pj),React.createElement("div",{style:{fontSize:9,color:C.g,marginTop:2}},"Participants: "+m.pa.join(", "))),React.createElement("div",{style:{flex:1,padding:16,display:"flex",flexDirection:"column",gap:8}},React.createElement("div",{style:{alignSelf:"flex-start",background:C.w,padding:"10px 14px",borderRadius:"4px 12px 12px 12px",fontSize:11,color:C.dk,border:"1px solid "+C.brd,maxWidth:"80%"}},m.tx),React.createElement("div",{style:{alignSelf:"flex-end",background:C.moe,padding:"10px 14px",borderRadius:"12px 4px 12px 12px",fontSize:11,color:"#fff",maxWidth:"80%"}},"Bien reçu, je prépare la réponse.")),React.createElement("div",{style:{padding:"10px 14px",borderTop:"1px solid "+C.brd,background:C.w,display:"flex",gap:6}},React.createElement("input",{placeholder:"Répondre...",style:{flex:1,padding:"6px 10px",borderRadius:6,border:"1px solid "+C.brd,fontSize:10,outline:"none"}}),React.createElement(Bt,{icon:Send},"Envoyer"))))}</div>);}
+
+function P9(p){var mt=[{l:"Livrables dans délais",v:"72%",cl:C.moe,b:72},{l:"Valid. 1er passage",v:"58%",cl:C.warn,b:58},{l:"Délai moyen correction",v:"3.2j",cl:C.moe,b:45},{l:"Arbitrages ouverts",v:"5",cl:C.err,b:50},{l:"Passage phase OK",v:"67%",cl:C.ok,b:67},{l:"Stabilité",v:"50%",cl:C.warn,b:50}];var pc=[{n:"Villa Éden",st:"À surveiller",pr:62,ql:75,dl:68},{n:"Résidence Kotto",st:"Stable",pr:28,ql:80,dl:90},{n:"Agencement Akwa",st:"Stable",pr:85,ql:92,dl:88},{n:"Immeuble Bastos",st:"Critique",pr:71,ql:55,dl:52}];
+return(<div style={{display:"flex",flexDirection:"column",gap:14}}><div><div style={{fontSize:10,color:C.moe,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>Performance</div><h2 style={{fontSize:20,fontWeight:800,color:C.dk,margin:"2px 0"}}>KPI & Analytics</h2></div><div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8}}>{mt.map(function(m,i){return React.createElement(Cd,{key:i},React.createElement("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:5}},React.createElement("span",{style:{fontSize:10,color:C.g}},m.l),React.createElement("span",{style:{fontSize:16,fontWeight:800,color:m.cl}},m.v)),React.createElement(Pr,{value:m.b,h:5,color:m.cl}));})}</div><Cd><TT icon={BarChart3}>Comparaison projets</TT><Tbl cols={[{key:"n",label:"Projet",render:function(r){return React.createElement("span",{style:{fontWeight:700}},r.n);}},{key:"st",label:"Stab.",render:function(r){return React.createElement(SB,{s:r.st});}},{key:"pr",label:"Production",render:function(r){return React.createElement("div",{style:{display:"flex",alignItems:"center",gap:4,minWidth:70}},React.createElement(Pr,{value:r.pr,h:5}),React.createElement("span",{style:{fontSize:9,fontWeight:700}},r.pr+"%"));}},{key:"ql",label:"Qualité",render:function(r){return React.createElement("div",{style:{display:"flex",alignItems:"center",gap:4,minWidth:70}},React.createElement(Pr,{value:r.ql,h:5,color:r.ql>=70?C.ok:C.warn}),React.createElement("span",{style:{fontSize:9,fontWeight:700}},r.ql+"%"));}},{key:"dl",label:"Délais",render:function(r){return React.createElement("div",{style:{display:"flex",alignItems:"center",gap:4,minWidth:70}},React.createElement(Pr,{value:r.dl,h:5,color:r.dl>=70?C.ok:C.warn}),React.createElement("span",{style:{fontSize:9,fontWeight:700}},r.dl+"%"));}}]} data={pc}/></Cd><div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}><Cd><TT icon={Ruler}>Charge par discipline</TT>{DI.map(function(d){var n=LV.filter(function(l){return l.d===d.c;}).length;return React.createElement("div",{key:d.c,style:{display:"flex",alignItems:"center",gap:8,padding:"5px 0",borderBottom:"1px solid "+C.brd}},React.createElement(DB,{code:d.c}),React.createElement("div",{style:{flex:1}},React.createElement(Pr,{value:(n/LV.length)*100,h:4,color:d.cl})),React.createElement("span",{style:{fontSize:10,fontWeight:700,color:d.cl}},n));})}</Cd><Cd><TT icon={Calendar}>Par phase</TT>{PH.map(function(ph){var n=LV.filter(function(l){return l.ph===ph;}).length;return React.createElement("div",{key:ph,style:{display:"flex",alignItems:"center",gap:8,padding:"5px 0",borderBottom:"1px solid "+C.brd}},React.createElement(B,{v:"purple",xs:true},ph),React.createElement("div",{style:{flex:1}},React.createElement(Pr,{value:(n/LV.length)*100,h:4})),React.createElement("span",{style:{fontSize:10,fontWeight:700,color:C.moe}},n));})}</Cd></div></div>);}
+
+function P10(){var al=[{t:"Blocage",cl:C.err,tx:"APD-PRO bloqué : CVC rejeté (8j)."},{t:"Critique",cl:C.err,tx:"Conflit réservations structure/CVC R+3."},{t:"Versioning",cl:C.warn,tx:"3 versions actives plans structure PRJ-007."},{t:"Retard",cl:C.err,tx:"PRJ-007 +7j : arbitrage fondations."},{t:"Transmission",cl:C.ok,tx:"Plans structure v3 validés. Prêts MOEX."},{t:"Phase",cl:C.info,tx:"PRJ-005 proche clôture PRO."}];var md=[{t:"Synthèse technique",d:"Résumé production",i:FileText},{t:"Résumé commentaires",d:"Observations AMOA",i:MessageSquare},{t:"Détection conflits",d:"Versions, doublons",i:AlertTriangle},{t:"Aide rédaction",d:"Réponses visas",i:Pen},{t:"Check-list phase",d:"Conditions sortie",i:ClipboardList},{t:"Préparation revue",d:"Dossier comité",i:Eye},{t:"Alerte dérive",d:"Retard, surcharge",i:TrendingDown},{t:"DCE",d:"Plan type DCE",i:FolderOpen},{t:"Suivi corrections",d:"Demandées vs intégrées",i:RefreshCw},{t:"Transmission",d:"Rapport avant envoi",i:Send}];
+return(<div style={{display:"flex",flexDirection:"column",gap:14}}><div><div style={{fontSize:10,color:C.moe,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>Intelligence artificielle</div><h2 style={{fontSize:20,fontWeight:800,color:C.dk,margin:"2px 0"}}>IA KOMA — MOE</h2></div><Cd accent={C.moe} style={{background:C.moe+"05"}}><TT icon={Brain}>Synthèse IA du jour</TT><div style={{fontSize:11,color:C.dkG,lineHeight:1.7}}><b>4 projets, {LV.length} livrables.</b> PRJ-007 critique : 4 arb, 3 int, +7j. PRJ-001 : CVC rejeté 8j. Prioriser arb R+3, correction CVC, transmission MOEX.</div></Cd><Cd><TT icon={Zap}>Alertes IA</TT>{al.map(function(a,i){return React.createElement(AR,{key:i,icon:AlertTriangle,text:a.tx,color:a.cl,tag:{l:a.t,v:a.cl===C.err?"danger":a.cl===C.warn?"warning":"success"}});})}</Cd><Cd><TT icon={Brain}>Modules IA</TT><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(180px,1fr))",gap:8}}>{md.map(function(m,i){var Ic=m.i;return React.createElement("div",{key:i,style:{padding:10,borderRadius:7,border:"1px solid "+C.brd,background:C.bgL,cursor:"pointer"}},React.createElement("div",{style:{width:28,height:28,borderRadius:7,background:C.moe+"12",display:"flex",alignItems:"center",justifyContent:"center",marginBottom:6}},React.createElement(Ic,{size:13,color:C.moe})),React.createElement("div",{style:{fontSize:11,fontWeight:700,color:C.dk}},m.t),React.createElement("div",{style:{fontSize:9,color:C.g,marginTop:2}},m.d));})}</div></Cd><Cd style={{background:C.moe+"03"}}><div style={{display:"flex",alignItems:"center",gap:8}}><Brain size={14} color={C.moe}/><input placeholder="Question IA..." style={{flex:1,padding:"8px 12px",borderRadius:6,border:"1px solid "+C.moe+"30",fontSize:11,outline:"none",background:C.w}}/><Bt icon={Send}>Analyser</Bt></div></Cd></div>);}
+
+/* ── DrawerContent ── */
+function DC(p){var t=p.type;var d=p.data;var od=p.od;
+if(!d&&t.indexOf("kpi")<0)return React.createElement("div",null,"Sélectionnez un élément.");
+if(t==="projet"&&d){var pL=LV.filter(function(l){return l.pj===d.id;});var pA=AB.filter(function(a){return a.pj===d.id;});return React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:10}},React.createElement(PC,{phase:d.phase}),React.createElement("div",{style:{fontSize:10,color:C.g}},d.typo+" · "+d.client),d.ret>0?React.createElement("div",{style:{padding:8,borderRadius:6,background:C.err+"06"}},React.createElement("div",{style:{fontSize:11,fontWeight:700,color:C.err}},"Retard +"+d.ret+"j"),React.createElement("div",{style:{fontSize:10,color:C.dkG}},d.cause)):null,React.createElement("div",{style:{display:"flex",justifyContent:"space-between"}},React.createElement("span",{style:{fontSize:10,color:C.g}},"Études"),React.createElement("span",{style:{fontSize:10,fontWeight:700,color:C.moe}},d.av+"%")),React.createElement(Pr,{value:d.av,h:7}),React.createElement("div",{style:{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:6}},React.createElement(MS2,{label:"Livrables",value:d.lp+"/"+d.la,color:C.moe}),React.createElement(MS2,{label:"Arbitrages",value:String(d.ao),color:d.ao>0?C.warn:C.ok}),React.createElement(MS2,{label:"Interfaces",value:String(d.ic),color:d.ic>0?C.err:C.ok})),React.createElement("div",{style:{fontSize:10,fontWeight:700,color:C.g,marginTop:4}},"Équipe"),[{r:"SPOC",n:d.spoc},{r:"AMOA",n:d.amoa},{r:"MOE",n:d.moe},{r:"MOEX",n:d.moex}].map(function(a){return React.createElement("div",{key:a.r,style:{display:"flex",justifyContent:"space-between",padding:"4px 0",borderBottom:"1px solid "+C.brd}},React.createElement("span",{style:{fontSize:10}},a.n),React.createElement(B,{v:"dark",xs:true},a.r));}),React.createElement("div",{style:{fontSize:10,fontWeight:700,color:C.g,marginTop:4}},"Livrables ("+pL.length+")"),pL.slice(0,6).map(function(l){return React.createElement("div",{key:l.id,onClick:function(){od("liv",l);},style:{display:"flex",justifyContent:"space-between",padding:"4px 0",borderBottom:"1px solid "+C.brd,cursor:"pointer"}},React.createElement("span",{style:{fontSize:10}},l.n),React.createElement(SB,{s:l.s}));}),pA.length>0?React.createElement("div",{style:{fontSize:10,fontWeight:700,color:C.g,marginTop:4}},"Arbitrages ("+pA.length+")"):null,pA.map(function(a){return React.createElement("div",{key:a.id,onClick:function(){od("arb",a);},style:{display:"flex",justifyContent:"space-between",padding:"4px 0",borderBottom:"1px solid "+C.brd,cursor:"pointer"}},React.createElement("span",{style:{fontSize:10}},a.su.substring(0,40)+"..."),React.createElement(SB,{s:a.cr}));}),React.createElement("div",{style:{padding:8,borderRadius:6,background:C.bgL,marginTop:4}},React.createElement("div",{style:{fontSize:10,fontWeight:600,color:C.g}},"Prochain jalon"),React.createElement("div",{style:{fontSize:12,fontWeight:700,color:C.dk}},d.jal+" — "+d.dj)));}
+if(t==="liv"&&d){return React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:10}},React.createElement("div",{style:{display:"flex",gap:4}},React.createElement(B,{v:"dark",xs:true},d.pj),React.createElement(B,{v:"purple",xs:true},d.ph),React.createElement(DB,{code:d.d}),React.createElement(SB,{s:d.s})),React.createElement("div",{style:{fontSize:10,color:C.g}},"Auteur: "+d.au+" · MAJ: "+d.dt),React.createElement("div",{style:{padding:8,borderRadius:5,background:C.moe+"06"}},React.createElement("span",{style:{fontFamily:"monospace",fontWeight:700,color:C.moe,fontSize:14}},d.v),React.createElement("span",{style:{fontSize:10,color:C.dkG,marginLeft:8}},"Compl: "+d.cp+"%")),React.createElement(Pr,{value:d.cp,h:6}),React.createElement("div",{style:{fontSize:10,fontWeight:700,color:C.g}},"Historique"),d.hv.map(function(v,i){return React.createElement("div",{key:i,style:{padding:"4px 8px",borderRadius:4,background:C.bgL,fontSize:10,borderLeft:"2px solid "+(i===d.hv.length-1?C.moe:C.brd),marginBottom:2}},v);}),d.cm.length>0?React.createElement("div",{style:{fontSize:10,fontWeight:700,color:C.g}},"Commentaires"):null,d.cm.map(function(c,i){return React.createElement("div",{key:i,style:{padding:6,borderRadius:4,background:C.warn+"06",fontSize:10,marginBottom:2}},c);}),React.createElement("div",{style:{padding:6,borderRadius:4,background:d.ij.indexOf("Bloq")>=0||d.ij.indexOf("BLOQ")>=0?C.err+"06":C.bgL,fontSize:10,color:d.ij.indexOf("Bloq")>=0||d.ij.indexOf("BLOQ")>=0?C.err:C.dkG,fontWeight:600}},d.ij),d.ac!=="Archiver"?React.createElement("div",{style:{padding:8,borderRadius:6,background:C.moe+"06"}},React.createElement("div",{style:{fontSize:10,fontWeight:700,color:C.moe}},"Action"),React.createElement("div",{style:{fontSize:11,color:C.dkG}},d.ac)):null);}
+if(t==="arb"&&d){return React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:10}},React.createElement("div",{style:{display:"flex",gap:4}},React.createElement(B,{v:"dark",xs:true},d.pj),React.createElement(SB,{s:d.cr}),React.createElement(SB,{s:d.s})),React.createElement("div",{style:{fontSize:10,color:C.g}},"Ouvert: "+d.dou+" · Éch: "+d.ech+" · "+d.ex+" éch."),React.createElement("div",{style:{fontSize:10,fontWeight:700,color:C.g}},"Contexte"),React.createElement("div",{style:{padding:8,borderRadius:5,background:C.bgL,fontSize:10,lineHeight:1.5}},d.ctx),React.createElement("div",{style:{fontSize:10,fontWeight:700,color:C.g}},"Options"),d.opt.map(function(o,i){return React.createElement("div",{key:i,style:{padding:6,borderRadius:4,background:C.moeL+"40",fontSize:10,borderLeft:"2px solid "+C.moe,marginBottom:2}},"Option "+(i+1)+": "+o);}),React.createElement("div",{style:{padding:8,borderRadius:6,background:C.moe+"06"}},React.createElement("div",{style:{fontSize:10,fontWeight:700,color:C.moe}},"Reco MOE"),React.createElement("div",{style:{fontSize:11,color:C.dkG}},d.rec)),React.createElement("div",{style:{fontSize:10,color:C.g}},"Décisionnaire: ",React.createElement("b",{style:{color:C.dk}},d.dec)));}
+if(t==="vis"&&d){return React.createElement("div",{style:{display:"flex",flexDirection:"column",gap:10}},React.createElement("div",{style:{display:"flex",gap:4}},React.createElement(B,{v:"dark",xs:true},d.pj),React.createElement(B,{v:"purple",xs:true},d.ph),React.createElement(SB,{s:d.s})),React.createElement("div",{style:{fontSize:12,fontWeight:700,color:C.dk}},d.doc+" ",React.createElement("span",{style:{fontFamily:"monospace",color:C.moe}},d.vr)),React.createElement("div",{style:{fontSize:10,color:C.g}},"Par: "+d.au+" · "+d.dt+(d.an>0?" · "+d.an+"j":"")),React.createElement("div",{style:{padding:10,borderRadius:6,background:C.bgL,border:"1px solid "+C.brd,fontSize:11,lineHeight:1.5}},d.cm),d.ac!=="none"?React.createElement("div",{style:{padding:8,borderRadius:6,background:C.moe+"06"}},React.createElement("div",{style:{fontSize:10,fontWeight:700,color:C.moe}},"Action"),React.createElement("div",{style:{fontSize:11,color:C.dkG}},d.ac)):null);}
+if(t==="kpi-arb"){return React.createElement("div",null,React.createElement("div",{style:{fontSize:12,fontWeight:700,color:C.dk,marginBottom:8}},"Arbitrages ouverts"),AB.filter(function(a){return a.s==="Ouvert";}).map(function(a){return React.createElement("div",{key:a.id,onClick:function(){od("arb",a);},style:{padding:8,borderRadius:6,border:"1px solid "+C.brd,marginBottom:6,cursor:"pointer"}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between"}},React.createElement(B,{v:"dark",xs:true},a.pj),React.createElement(SB,{s:a.cr})),React.createElement("div",{style:{fontSize:11,fontWeight:600,color:C.dk,marginTop:3}},a.su));}));}
+if(t==="kpi-vis"){var sv=VI.filter(function(v){return v.s!=="Validé";}).sort(function(a,b){return b.an-a.an;});return React.createElement("div",null,React.createElement("div",{style:{fontSize:12,fontWeight:700,color:C.dk,marginBottom:8}},"Visas en attente"),sv.map(function(v){return React.createElement("div",{key:v.id,onClick:function(){od("vis",v);},style:{padding:8,borderRadius:6,border:"1px solid "+C.brd,marginBottom:6,cursor:"pointer"}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between"}},React.createElement(SB,{s:v.s}),v.an>0?React.createElement(B,{v:"danger",xs:true},v.an+"j"):null),React.createElement("div",{style:{fontSize:11,fontWeight:600,color:C.dk,marginTop:3}},v.doc));}));}
+if(t==="kpi-rej"){return React.createElement("div",null,React.createElement("div",{style:{fontSize:12,fontWeight:700,color:C.dk,marginBottom:8}},"Livrables rejetés"),LV.filter(function(l){return l.s==="Rejeté"||l.s==="Correction demandée";}).map(function(l){return React.createElement("div",{key:l.id,onClick:function(){od("liv",l);},style:{padding:8,borderRadius:6,border:"1px solid "+C.err+"30",marginBottom:6,cursor:"pointer"}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between"}},React.createElement("span",{style:{fontSize:11,fontWeight:600}},l.n),React.createElement(SB,{s:l.s})),React.createElement("div",{style:{fontSize:9,color:C.g,marginTop:2}},l.pj+" · "+l.au));}));}
+if(t==="kpi-prod"){return React.createElement("div",null,React.createElement("div",{style:{fontSize:12,fontWeight:700,color:C.dk,marginBottom:8}},"En production"),LV.filter(function(l){return l.s==="En cours"||l.s==="À produire";}).map(function(l){return React.createElement("div",{key:l.id,onClick:function(){od("liv",l);},style:{padding:8,borderRadius:6,border:"1px solid "+C.brd,marginBottom:6,cursor:"pointer"}},React.createElement("div",{style:{display:"flex",justifyContent:"space-between"}},React.createElement("span",{style:{fontSize:11,fontWeight:600}},l.n),React.createElement(SB,{s:l.s})),React.createElement("div",{style:{fontSize:9,color:C.g,marginTop:2}},l.pj+" · "+l.cp+"%"));}));}
+return React.createElement("div",{style:{fontSize:11,color:C.dkG}},"Détail disponible.");}
+
+/* ── ROOT ── */
+export default function KomaMOEv2(){
+var ns=useState("cockpit");var nav=ns[0];var setNav=ns[1];
+var cs=useState(false);var col=cs[0];var setCol=cs[1];
+var ds=useState({open:false,type:null,data:null,title:""});var dw=ds[0];var setDw=ds[1];
+var openD=useCallback(function(type,data){var title="Détail";if(type==="projet"&&data)title=data.nom;if(type==="liv"&&data)title=data.n;if(type==="arb"&&data&&data.su)title=data.su.substring(0,50);if(type==="vis"&&data)title=data.doc;if(type==="kpi-arb")title="Arbitrages ouverts";if(type==="kpi-vis")title="Visas en attente";if(type==="kpi-rej")title="Livrables rejetés";if(type==="kpi-prod")title="En production";setDw({open:true,type:type,data:data,title:title});},[]);
+var closeD=useCallback(function(){setDw({open:false,type:null,data:null,title:""});},[]);
+function rp(){if(nav==="cockpit")return React.createElement(P1,{od:openD});if(nav==="projets")return React.createElement(P2,{od:openD});if(nav==="phases")return React.createElement(P3,{od:openD});if(nav==="livrables")return React.createElement(P4,{od:openD});if(nav==="interfaces")return React.createElement(P5,{od:openD});if(nav==="visas")return React.createElement(P6,{od:openD});if(nav==="docs")return React.createElement(P7,{od:openD});if(nav==="msg")return React.createElement(P8,null);if(nav==="kpi")return React.createElement(P9,{od:openD});if(nav==="ia")return React.createElement(P10,null);return React.createElement(P1,{od:openD});}
+var dsub="";if(dw.type==="projet"&&dw.data)dsub=dw.data.id;if(dw.type==="liv"&&dw.data)dsub=dw.data.id+" · "+dw.data.pj;
+return React.createElement("div",{style:{display:"flex",height:"100vh",width:"100%",fontFamily:"'DM Sans',system-ui,sans-serif",background:C.bgL,overflow:"hidden"}},
+React.createElement("style",null,"@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');*{box-sizing:border-box;margin:0}::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#c4b5fd;border-radius:3px}button:hover{opacity:0.88}"),
+React.createElement("div",{style:{width:col?56:220,minHeight:"100vh",background:"#1a1225",color:"#fff",display:"flex",flexDirection:"column",transition:"width 0.2s",overflow:"hidden",flexShrink:0}},
+React.createElement("div",{style:{padding:col?"16px 10px":"16px 14px",display:"flex",alignItems:"center",gap:8,borderBottom:"1px solid rgba(255,255,255,0.06)"}},React.createElement("div",{style:{width:32,height:32,borderRadius:"50%",background:C.moe,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:800,flexShrink:0}},"K"),!col?React.createElement("div",null,React.createElement("div",{style:{fontSize:12,fontWeight:700}},"KOMA Expertise"),React.createElement("div",{style:{fontSize:8,color:C.moeM,textTransform:"uppercase",letterSpacing:1}},"MOE · Conception")):null),
+!col?React.createElement("div",{style:{margin:"8px 10px 4px",padding:"5px 8px",borderRadius:5,background:C.moe+"18",display:"flex",alignItems:"center",gap:5}},React.createElement(Ruler,{size:12,color:C.moeM}),React.createElement("span",{style:{fontSize:10,fontWeight:700,color:C.moeM}},"Portail MOE")):null,
+React.createElement("div",{style:{flex:1,padding:"6px 5px",display:"flex",flexDirection:"column",gap:1,overflowY:"auto"}},NV.map(function(it){var act=nav===it.k;var Ic=it.i;return React.createElement("button",{key:it.k,onClick:function(){setNav(it.k);},style:{display:"flex",alignItems:"center",gap:8,padding:col?"8px":"7px 9px",borderRadius:6,border:"none",cursor:"pointer",background:act?C.moe+"20":"transparent",color:act?C.moeM:"rgba(255,255,255,0.4)",fontSize:11,fontWeight:act?600:400,textAlign:"left",width:"100%"}},React.createElement(Ic,{size:14,style:{flexShrink:0}}),!col?React.createElement("span",{style:{whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},it.l):null);})),
+!col?React.createElement("div",{style:{padding:"10px 12px",borderTop:"1px solid rgba(255,255,255,0.06)"}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8}},React.createElement("div",{style:{width:26,height:26,borderRadius:"50%",background:C.moe+"30",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:700,color:C.moeM}},"AN"),React.createElement("div",null,React.createElement("div",{style:{fontSize:10,fontWeight:600,color:"rgba(255,255,255,0.8)"}},"Arc. Njoya"),React.createElement("div",{style:{fontSize:8,color:"rgba(255,255,255,0.3)"}},"Coordinateur MOE")))):null),
+React.createElement("div",{style:{flex:1,display:"flex",flexDirection:"column",overflow:"hidden"}},
+React.createElement("div",{style:{height:48,padding:"0 18px",display:"flex",alignItems:"center",justifyContent:"space-between",borderBottom:"1px solid "+C.brd,background:C.w,flexShrink:0}},React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8}},React.createElement("button",{onClick:function(){setCol(function(p){return!p;});},style:{background:"none",border:"none",cursor:"pointer",color:C.g,display:"flex"}},React.createElement(Menu,{size:16})),React.createElement("div",{style:{display:"flex",alignItems:"center",gap:4,background:C.bgL,borderRadius:6,padding:"4px 10px",border:"1px solid "+C.brd,width:280}},React.createElement(Search,{size:12,color:C.lG}),React.createElement("input",{placeholder:"Rechercher...",style:{border:"none",background:"transparent",outline:"none",fontSize:11,color:C.dkG,width:"100%"}}))),React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},React.createElement("div",{style:{padding:"3px 8px",borderRadius:5,background:C.moeL,fontSize:9,fontWeight:700,color:C.moe}},"MOE · 4 projets"),React.createElement("div",{style:{position:"relative"}},React.createElement(Bell,{size:15,color:C.g,style:{cursor:"pointer"}}),React.createElement("div",{style:{position:"absolute",top:-2,right:-2,width:7,height:7,borderRadius:"50%",background:C.err,border:"1.5px solid #fff"}})))),
+React.createElement("div",{style:{flex:1,overflow:"auto",padding:20}},rp())),
+React.createElement(Dw,{open:dw.open,onClose:closeD,title:dw.title,sub:dsub},React.createElement(DC,{type:dw.type,data:dw.data,od:function(t,d){closeD();setTimeout(function(){openD(t,d);},200);}})));}
